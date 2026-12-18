@@ -1,0 +1,6 @@
+﻿loan_id,direction,counterparty,internal,start_date,principal,rate,term_months,repayment,purpose,jar_id,tier,maturity_date,note
+V004,Đi vay,Ngân hàng Bằng Lăng,FALSE,2025-01-01,600000000,0.085,120,Gốc lãi hằng tháng,Đầu tư,,,2035-01-01,"Vay mua căn hộ Hoa Sữa (giải ngân 2022); dư nợ 600tr chuyển vào sổ ngày 2025-01-01, lịch 120 kì từ đó"
+V005,Đi vay,Cậu Hai,FALSE,2025-02-01,40000000,0,,Linh hoạt,Đầu tư,,,,"Mượn người nhà, không lãi, góp vốn quán cà phê"
+V001,Đi vay,Ngân hàng Hoa Mai,FALSE,2025-03-10,240000000,0.08,24,Gốc lãi hằng tháng,Chi tiêu,,,2027-03-10,"Vay sửa nhà; năm đầu ưu đãi 6 kì 8%, sau thả nổi 10%"
+V002,Cho vay,Chú Tám,FALSE,2025-05-01,20000000,0.06,6,Gốc lãi cuối kì,Khác,DU_PHONG,Thu nhập,2025-11-01,Chú trả trước một nửa gốc + toàn bộ lãi
+V003,Đi vay,Hũ Dự phòng,TRUE,2025-07-01,10000000,0,,Linh hoạt,Chi tiêu,DU_PHONG,,,Hũ Hưởng thụ mượn hũ Dự phòng đi du lịch hè

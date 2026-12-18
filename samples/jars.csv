@@ -1,0 +1,10 @@
+﻿jar_id,name,group,nature,default_account,default_pct,active
+THIET_YEU,Thiết yếu,Chi tiêu,Tiêu dùng,VI_CHI,0.2,TRUE
+CON_CAI,Con cái,Chi tiêu,Tiêu dùng,,0.07,TRUE
+NHA_CUA,Nhà cửa,Chi tiêu,Tiêu dùng,,0.03,TRUE
+SUC_KHOE,Sức khỏe,Chi tiêu,Tiêu dùng,,0.03,TRUE
+HUONG_THU,Hưởng thụ,Hưởng thụ,Tiêu dùng,,0.05,TRUE
+DAO_TAO,Đào tạo,Phát triển,Tiêu dùng,,0.02,TRUE
+CHO_DI,Cho đi,Cho đi,Tiêu dùng,,0.02,TRUE
+DU_PHONG,Dự phòng,Dự phòng,Tích luỹ,TK_DP,0.07,TRUE
+DAU_TU,Đầu tư,Đầu tư,Tích luỹ,QUY_DT,0.13,TRUE

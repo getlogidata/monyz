@@ -1,0 +1,9 @@
+﻿asset_id,name,asset_type,tier,jar_id,custodian,unit,open_date,term_months,rate,maturity_date,status,price_code,valuation_every_days,target_price,stop_price,sector,note
+CCQ_SEN_CP,Quỹ cổ phiếu Sen Vàng,CCQ,Tăng trưởng,DAU_TU,Sen Vàng,ccq,2025-01-10,,,,Đang giữ,SENCP,,,,,Mua định kì mỗi tháng
+CCQ_SEN_TP,Quỹ trái phiếu Sen Vàng,CCQ,Thu nhập,DAU_TU,Sen Vàng,ccq,2025-02-12,,,,Đã đóng,SENTP,,,,,Bán hết tháng 9 -> Đã đóng
+TG_HOAMAI_2503,Tiền gửi Hoa Mai 6 tháng,Tiền gửi,Bảo vệ,DU_PHONG,Hoa Mai,,2025-03-01,6,0.05,2025-09-01,Đã đóng,,,,,,"Đáo hạn, tất toán -> Đã đóng"
+TG_HOAMAI_2509,Tiền gửi Hoa Mai 12 tháng,Tiền gửi,Bảo vệ,DU_PHONG,Hoa Mai,,2025-09-01,12,0.055,2026-09-01,Đang giữ,,,,,,Không định giá tay: giá trị tự tính theo lãi suất
+VANG_NHAN_01,Vàng nhẫn tròn,Vàng/bạc,Bảo vệ,DU_PHONG,Tiệm vàng Kim Lan,chỉ,2025-04-20,,,,Đang giữ,VANG_NHAN,,,,,
+KD_CAFE_GOC,Góp vốn quán cà phê Góc Phố,Kinh doanh,Thu nhập,DAU_TU,Quán Góc Phố,,2025-02-15,,,,Đã đóng,,90,,,,"Quán đóng cửa tháng 11, mất vốn -> write_off"
+CAN_HO_HOA_SUA,Căn hộ Hoa Sữa,Bất động sản,Tăng trưởng,DAU_TU,Chung cư Hoa Sữa,,2022-07-15,,,,Đang giữ,,,,,,"Căn hộ đang ở, mua 2022 bằng vốn tự có + vay V004; chỉ định giá đầu kì -> cảnh báo định giá cũ"
+CRYPTO_MEO,Đồng MEO (thử nghiệm),Crypto,Rủi ro,DAU_TU,Sàn Mèo,coin,2025-01-20,,,,Đang giữ,MEO,,,,,

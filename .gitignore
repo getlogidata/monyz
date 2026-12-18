@@ -1,0 +1,20 @@
+# Dữ liệu tài chính thật: không bao giờ commit
+input/
+data/
+*.xlsx
+*.local.txt
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+# Bản build
+dist/
+# Shim sinh bởi apps_script/push.sh
+apps_script/dev/src/
+apps_script/template/src/
+# Bản sao cá nhân đăng ký để đẩy bản mới (chứa Script ID file cá nhân)
+apps_script/copies/
+# Credential
+.clasprc.json
+client_secret*.json
+.env

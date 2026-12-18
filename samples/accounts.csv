@@ -1,0 +1,7 @@
+﻿account_id,name,type,jar_id,track_balance,held_for,active
+NH_LUONG,Ngân hàng Hoa Mai (nhận lương),Ngân hàng,,TRUE,,TRUE
+VI_CHI,Ví Mây (chi thiết yếu),Ví điện tử,THIET_YEU,FALSE,,TRUE
+TIEN_MAT,Tiền mặt,Tiền mặt,,TRUE,,TRUE
+QUY_DT,Nền tảng quỹ Sen Vàng,Tài khoản đầu tư,DAU_TU,TRUE,,TRUE
+TK_DP,Tiết kiệm online Hoa Mai,Ngân hàng,DU_PHONG,TRUE,,TRUE
+GIU_HO,Tài khoản giữ hộ bà Tư,Ngân hàng,,TRUE,Bà Tư,TRUE

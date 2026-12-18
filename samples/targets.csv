@@ -1,0 +1,10 @@
+﻿dimension,key,target_pct
+Lớp tài sản,Bảo vệ,0.4
+Lớp tài sản,Thu nhập,0.25
+Lớp tài sản,Tăng trưởng,0.3
+Lớp tài sản,Rủi ro,0.05
+Loại tài sản,CCQ,0.45
+Loại tài sản,Tiền gửi,0.25
+Loại tài sản,Vàng/bạc,0.15
+Loại tài sản,Kinh doanh,0.1
+Loại tài sản,Crypto,0.05

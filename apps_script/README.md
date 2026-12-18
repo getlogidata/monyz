@@ -1,0 +1,97 @@
+# apps_script: mã Apps Script của monyz
+
+Mọi dự án đứng tên tài khoản Google của người bảo trì, đẩy bằng [clasp](https://github.com/google/clasp) 3.x.
+File này chỉ chứa ID dự án, không chứa dữ liệu tài chính.
+
+## Các dự án
+
+| Vai trò | Tên trên Drive | Script ID | File Sheets (parentId) |
+|---|---|---|---|
+| Thư viện | monyz - thư viện | `1yjcu5O7ygGH8tV73REM2idyW6Gwj4Qr1qvaCFF8XJaMKOQi5wQmEPrM7` | (standalone) |
+| File dev | monyz - DEV | `1La3gd5WkRTVHAa9hhNYgS1FDIsk3pufp6zf5QXt7BQCMAHtKbZbBfjWS` | `1IZqIriqouOPvmIN4gmmETVrLmElf-MSH9m75calxLu8` |
+| Template gốc | monyz - Template gốc | `1Ffag8kPTR2f9ADyj0kBwhp-fd02nicZqgyQMLe00ZwcOlUp8VhMs4WtI` | `1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk` |
+
+Liên kết:
+- Thư viện: https://script.google.com/d/1yjcu5O7ygGH8tV73REM2idyW6Gwj4Qr1qvaCFF8XJaMKOQi5wQmEPrM7/edit
+- File dev: https://docs.google.com/spreadsheets/d/1IZqIriqouOPvmIN4gmmETVrLmElf-MSH9m75calxLu8/edit
+- Template gốc: https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/edit
+- Link chia sẻ cho người dùng, khi template sẵn sàng (T222): https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/copy
+
+## Cấu trúc thư mục
+
+```
+apps_script/
+  library/     mã thư viện: toàn bộ logic (.clasp.json -> thư viện)
+  shim/        mã shim của file Sheets: chỉ chuyển tiếp sang thư viện (nguồn duy nhất)
+  dev/         .clasp.json của file DEV; src/ do push.sh sinh ra (gitignore)
+  template/    .clasp.json của Template gốc; src/ do push.sh sinh ra (gitignore)
+  copies/      bản sao đăng ký để đẩy bản mới (gitignore, tạo bằng push.sh register)
+  push.sh      đẩy mã + gắn thư viện đúng phiên bản
+```
+
+File DEV gọi thư viện bản HEAD (`developmentMode: true`): sửa thư viện rồi push là thấy ngay ở DEV.
+Template gốc và mọi bản sao gọi thư viện ở **version cố định**. Chỉ khi chạy `release` thì bản mới mới đến tay người dùng.
+
+## Lệnh
+
+```bash
+clasp show-authorized-user                  # phải là tài khoản sở hữu thư viện
+bash apps_script/push.sh library            # đẩy thư viện (HEAD)
+bash apps_script/push.sh dev                # đẩy shim vào DEV (HEAD)
+bash apps_script/push.sh template 2         # ghim Template gốc vào version 2
+bash apps_script/push.sh release "mô tả"    # push thư viện + tạo version + ghim template
+bash apps_script/push.sh register <tên> <scriptId>  # đăng ký bản sao bạn có quyền sửa
+bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho mọi bản sao đã đăng ký
+```
+
+## Phiên bản thư viện
+
+| Version | Mã (`MONYZ_VERSION`) | Cấu trúc (`MONYZ_SCHEMA_VERSION`) | Ghi chú |
+|---|---|---|---|
+| 1 | 0.1.0 | 1 | Khung T212 (múi giờ sai America/New_York, không dùng) |
+| 2 | 0.1.0 | 1 | Khung T212: menu "monyz > Thông tin phiên bản" |
+| 3 | 0.3.0 | 1 | Setup (T213) + Nâng cấp cấu trúc dữ liệu (T236) |
+| 4 | 0.3.1-test | 2 (giả) | Chỉ để nghiệm thu T236 (thêm "Cột thử T236"). **Không dùng**; mã đã gỡ |
+| 5 | 0.4.0 | 1 | Báo cáo (T214) + Web App nhập nhanh (T216) + `_THU` trong dropdown Kế hoạch hũ |
+| 6, 7 | 0.4.0+ | 1 | Do `clasp deploy` tạo khi dựng Web App chung (T262). Không ghim cho template |
+| 8 | 0.5.0 | 1 | Web App nhập nhanh chung (`?id=`) + menu mở tab mới (T262). **Template gốc + Web App chung đang ở bản này** |
+
+Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
+
+## Menu monyz (thư viện 0.3.0)
+
+- **Cài đặt / cập nhật cấu trúc sổ** (`Setup.gs`, T213): tạo 10 tab theo spec v1.2, cột, định dạng, dropdown, danh mục mặc định, khoá dòng tiêu đề (chế độ cảnh báo), ghi `monyz_schema_version` vào developer metadata. Chạy lại được: chỉ thêm tab/cột thiếu, không điền mặc định lần hai. File mới được đặt locale `vi_VN`, múi giờ Asia/Ho_Chi_Minh. Mất khoảng 30-40 giây.
+- **Kiểm tra dữ liệu**: `checkData()` theo spec §3.4, §4, §3.10.
+- **Nâng cấp cấu trúc dữ liệu** (`Migrate.gs`, T236): chạy các bước trong `MONYZ_MIGRATIONS` từ phiên bản của file lên `MONYZ_SCHEMA_VERSION`, rồi `setup()`. Mở file cũ hơn thư viện thì có toast nhắc.
+- `onEdit`: dòng Giao dịch gõ tay tự có Mã GD kế tiếp, Tạo lúc, Nguồn nhập = Tay; sửa Thành viên ở Cài đặt thì dropdown cột Người cập nhật theo.
+- Lần đầu chạy menu trên một file, chủ file phải tự cấp quyền OAuth.
+
+## Nhập nhanh / Web App điện thoại (T216 phát hành v5; Web App chung T262 phát hành v8)
+
+- Mã: `library/QuickEntry.gs` (logic) + `library/QuickEntryPage.html` (trang). Apps Script không cho `.gs` và `.html` trùng tên.
+- 4 mục: **Phân bổ** lương theo Kế hoạch hũ (1 nút, xác nhận 2 chạm, sinh nhiều dòng Phân bổ + tuỳ chọn dòng Thu), **Chi lớn**, **Nợ** (Đi vay → Trả nợ, Cho vay → Thu nợ, tách gốc/lãi), **Giá** (thêm dòng Định giá, Nguồn = Tay). Có nút Hoàn tác trong 15 phút.
+- Ô tiền hiểu `45k`, `1.2tr`, `1tr2`, `2 tỷ`, `1.500.000`; số không rõ nghĩa (`1,5` không đơn vị) bị từ chối, không đoán.
+- Dòng ghi có Mã GD kế tiếp, Tạo lúc, Nguồn nhập = Web App (Web App không kích hoạt onEdit).
+- **Web App chung (T262):** chính thư viện được triển khai một lần (`library/appsscript.json` có `webapp: executeAs USER_ACCESSING, access ANYONE`). Link một sổ = `MONYZ_WEBAPP_URL` (Version.gs) + `?id=<mã file>`; trang gửi lại mã file ở mọi lượt gọi, server `SpreadsheetApp.openById`. Ai mở link chạy bằng quyền Google của chính họ: chỉ ghi được vào file họ có quyền sửa. Người dùng không phải tự triển khai gì; lần đầu mở phải cấp quyền (màn "Google chưa xác minh"; app chưa xác minh tối đa 100 người dùng).
+- Deployment cố định `AKfycbydaP1I...`. `push.sh release` tự trỏ nó sang version mới; ID/link giữ nguyên.
+- Menu **monyz → Nhập nhanh (mở tab mới)**: hộp thoại nhỏ `window.open` link Web App rồi tự đóng; trình duyệt chặn popup thì còn nút mở tay. Trang có mục "Dùng trên điện thoại" chứa link để thêm ra Màn hình chính.
+- Tương thích ngược: shim (≤ v5) vẫn có `doGet`, `qeBootstrap`, `qeSubmit`, `qeUndo` chuyển tiếp sang thư viện; không có mã file thì dùng file đang mở.
+- Kiểm phần thuần (đọc số tiền, dựng dòng): `node tests/test_quick_entry.js`.
+
+## Báo cáo (T214, chưa phát hành: chỉ ở thư viện HEAD + file DEV)
+
+- Mã: `library/Reports.gs` (bộ tính thuần theo spec §5–§6, không gọi SpreadsheetApp) + `library/ReportsSheet.gs` (đọc 10 tab, ghi tab báo cáo, onEdit).
+- Menu **monyz → Cập nhật báo cáo** tính lại tại hôm nay và ghi đè 8 tab: BC Tổng quan (tài sản ròng, D/E, số dư TK, giữ hộ, nợ nội bộ), BC Thu chi tháng, BC Kế hoạch hũ, BC Tăng trưởng (dòng tiền đầu tư + vốn chủ theo tháng, CAGR), BC Vay nợ, BC Phân bổ (tháp + loại so với mục tiêu, hiệu quả theo loại), BC Danh mục, BC Cảnh báo (gồm cả lỗi của Kiểm tra dữ liệu). Ghi kèm cột Trạng thái của tab Tài sản.
+- Cùng lần cập nhật dựng lại tab **Dashboard** (`library/Dashboard.gs`, T215), đặt đầu file: 6 thẻ tài sản/nợ (tài sản ròng, tổng tài sản, dư nợ, D/E, vốn chủ đầu tư, dự phòng đủ mấy tháng chi), 6 thẻ của tháng (thu, chi tiêu, tích luỹ, trả nợ, tỉ lệ tiết kiệm thực tô xanh/đỏ theo mục tiêu, số cảnh báo) và 4 biểu đồ: tháp hiện tại so với mong muốn, thu chi 12 tháng, vốn gốc/vốn chủ/giá trị danh mục 24 tháng, phân bổ theo loại. Bảng số nguồn của biểu đồ nằm ở cột J trở đi.
+- Tab báo cáo là số tĩnh, khoá chế độ cảnh báo. Riêng cột **Giá trị mới** của BC Danh mục cho nhập: gõ `350tr`, `1,1 tỷ`... thì onEdit thêm dòng Định giá (hôm nay, Nguồn = Tay, ghi chú "nhập ở BC Danh mục") rồi xoá ô.
+- Thời gian: ~38 giây với dữ liệu mẫu (phần lớn là ghi định dạng). Chưa có tự cập nhật theo giờ (trigger cần mỗi file tự cấp quyền).
+- Kiểm: `node tests/test_reports.js` so từng chỉ số với Engine của `scripts/monyz_ref.py` trên samples/ và data/ (nếu có).
+- Nạp dữ liệu CSV vào DEV để thử: `python scripts/gen_dev_loader.py samples apps_script/dev/src/DevLoader.gs`, `(cd apps_script/dev && clasp push -f)`, mở trình Apps Script của DEV chạy `devLoadSamples` rồi `devCheckReports`.
+
+## Lưu ý
+
+- Ngày đọc từ Sheets trong thư viện không phải `instanceof Date` của thư viện (khác realm): dùng `isDate_()` (Setup.gs), không dùng `instanceof Date`.
+
+- Bản sao do người khác tạo từ template phải **đọc được thư viện**. Trước khi chia sẻ (T222), chia sẻ thư viện ở quyền "Người xem" cho "Bất kỳ ai có đường liên kết".
+- Menu chỉ gọi được hàm của file chứa, nên mỗi mục menu do thư viện tạo cần một hàm cùng tên trong `shim/Shim.gs`.
+- Ghi dữ liệu qua API (connector Google Sheets, `scripts/monyz.py`) **không** kích hoạt `onEdit`. Mã GD và Tạo lúc phải do bên ghi tự điền (skill monyz đã làm vậy), còn Setup (T213) phải chấp nhận các dòng như thế.
