@@ -2,7 +2,8 @@
 
 Chạy từ bất kỳ đâu:
     python site/assets/brand/make_brand.py            # SVG + tokens.css + tokens.json
-    python site/assets/brand/make_brand.py --png      # thêm PNG (favicon, og-image) qua Playwright
+    python site/assets/brand/make_brand.py --png      # thêm PNG (favicon, og-image, nhân vật) qua Playwright
+    python site/assets/brand/make_brand.py --mascot-png   # chỉ PNG nhân vật monyz-<tư thế>.png (dùng cho Sheets)
 
 Nguồn màu duy nhất là TOKENS bên dưới; sửa ở đây rồi chạy lại, không sửa tay file sinh ra.
 Font chữ logo: Be Vietnam Pro ExtraBold (OFL), đổi thành path nên SVG không cần font.
@@ -360,9 +361,32 @@ p{{font-size:27px;color:var(--mz-c-muted);margin:0;line-height:1.4;white-space:n
             pg.screenshot(path=str(HERE / name))
         b.close()
     (HERE / "_og.html").unlink()
+    build_mascot_pngs()
+
+
+def build_mascot_pngs(size=256):
+    """monyz-<tư thế>.png vuông, nền trong suốt: cho =IMAGE() trong Google Sheets (không đọc được SVG)."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for e in EXPRESSIONS:
+            pg = b.new_page(viewport={"width": size, "height": size})
+            # nhúng thẳng SVG: trang set_content (about:blank) không tải được file://
+            svg_inline = (HERE / f"monyz-{e}.svg").read_text(encoding="utf-8").replace(
+                'width="252" height="210"', 'width="100%"')
+            pg.set_content(f'<html style="background:transparent"><body style="margin:0;background:transparent;display:flex;align-items:center;'
+                           f'justify-content:center;width:{size}px;height:{size}px">'
+                           f'<div style="width:{size}px">{svg_inline}</div></body></html>')
+            pg.wait_for_timeout(150)
+            pg.screenshot(path=str(HERE / f"monyz-{e}.png"), omit_background=True)
+        b.close()
 
 
 if __name__ == "__main__":
+    if "--mascot-png" in sys.argv:  # chỉ sinh lại PNG nhân vật, không đụng file khác
+        build_mascot_pngs()
+        print("ok")
+        sys.exit()
     build_svgs()
     build_tokens()
     build_board()
