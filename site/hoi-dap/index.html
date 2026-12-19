@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hỏi đáp và riêng tư · monyz</title>
+<meta name="description" content="Sổ nằm trong Drive của bạn, monyz không có máy chủ. Hỏi trước khi ghi, không bịa số.">
+<!--#head-->
+<meta name="theme-color" content="#0F5C55">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/be-vietnam-pro-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<!--/head-->
+</head>
+<body>
+<!--#top-->
+<a class="skip" href="#main">Bỏ qua, tới nội dung</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo.svg" alt="monyz" width="99" height="36"></a>
+    <nav class="nav" id="nav" aria-label="Chính">
+      <a href="../cach-dung/">Cách dùng</a>
+      <a href="../hoi-dap/" aria-current="page">Hỏi đáp</a>
+      <a href="../phat-trien/">Cho người phát triển</a>
+    </nav>
+    <a class="btn btn-pri btn-nav" href="../cai-dat/">Cài monyz</a>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">☰</button>
+  </div>
+</header>
+<!--/top-->
+<main id="main" class="doc">
+
+<div class="wrap narrow pagehead">
+  <img class="figure-char" src="../assets/brand/monyz-nghi.svg" alt="" width="110" height="92">
+  <h1>Hỏi đáp</h1>
+  <ul class="toc" aria-label="Mục lục">
+    <li><a href="#ve-monyz">Về monyz</a></li>
+    <li><a href="#cach-dung">Cách dùng</a></li>
+    <li><a href="#rieng-tu">Riêng tư</a></li>
+    <li><a href="#gioi-han">Giới hạn</a></li>
+  </ul>
+</div>
+
+<div class="wrap narrow">
+
+<h2 id="ve-monyz">Về monyz</h2>
+<details><summary>monyz là gì?</summary><div>
+  <p>monyz là một “skill” (bộ hướng dẫn) cho Claude, giúp Claude giữ sổ tài chính gia đình bạn trên Google Sheets: ghi chép bằng lời, đọc số ra thành lời khuyên, cùng bạn lập kế hoạch. Không phải app riêng, không cần cài gì lên máy.</p>
+</div></details>
+<details><summary>monyz có tốn tiền không?</summary><div>
+  <p>monyz miễn phí và mã nguồn mở. Bạn cần một tài khoản Claude và một tài khoản Google.</p>
+  <p>Gói Claude Free cài và dùng được monyz, nhưng có hạn mức tin nhắn: thường đủ vài lần ghi sổ mỗi đợt. Mẹo: gộp nhiều khoản trong một tin (“hôm nay: chợ 300k, xăng 80k”) và chỉ ghi các khoản lớn. Free đủ để dùng thử; dùng hằng ngày thì nên dùng gói Pro của Claude.</p>
+</div></details>
+<details><summary>monyz có phải người thật không?</summary><div>
+  <p>Không. <i>“Mình là trợ lý AI chạy trong Claude, dùng sổ trong Drive của bạn.”</i></p>
+</div></details>
+<details><summary>Dùng với ChatGPT được không?</summary><div>
+  <p>Hiện monyz chạy tốt nhất trên Claude. Với ChatGPT, bạn cần <b>gói trả phí</b>: gói Free của ChatGPT không kết nối được Google Drive và Google Sheets, nên không đọc, ghi sổ được. Bản cho ChatGPT đang được thử thêm.</p>
+</div></details>
+<details><summary>Dùng trên điện thoại được không?</summary><div>
+  <p>Được. Cài monyz một lần trên máy tính (claude.ai hoặc ứng dụng máy tính), rồi mở ứng dụng Claude trên điện thoại cùng tài khoản là dùng được. Ứng dụng điện thoại không có chỗ tải plugin lên, nên bước cài phải làm trên máy tính.</p>
+</div></details>
+<details><summary>monyz có phải app quản lý chi tiêu không?</summary><div>
+  <p>Gần như vậy, nhưng khác ở ba điểm: bạn ghi bằng lời thay vì bấm từng ô; monyz hiểu cả khoản vay, vàng, tiền giữ hộ; và sổ nằm trong Drive của bạn, không nằm trên máy chủ của ai.</p>
+</div></details>
+
+<h2 id="cach-dung">Cách dùng</h2>
+<details><summary>Có phải ghi hết mọi khoản chi không?</summary><div>
+  <p>Không cần. <i>“Mình làm theo cách: chia trước cho yên, tiêu sau cho vui. Lương về mình chia giúp bạn vào các hũ; khoản nhỏ cứ để hũ lo. Bạn chỉ cần báo mình các khoản lớn, mỗi tháng vài câu.”</i> Muốn ghi kỹ hơn thì monyz vẫn ghi.</p>
+</div></details>
+<details><summary>Mình không giỏi Excel, dùng được không?</summary><div>
+  <p>Được. Bạn không phải gõ công thức hay sửa bảng. Cứ nói bằng tiếng Việt đời thường.</p>
+</div></details>
+<details><summary>monyz có tự nhắc mình không?</summary><div>
+  <p>monyz không gửi tin nhắn hay thông báo. Mỗi khi bạn ghi hoặc hỏi, monyz báo luôn nếu có hũ vượt kế hoạch, kì vay sắp đến hạn. Muốn xem nhanh thì hỏi “tháng này nhà mình thế nào?”.</p>
+</div></details>
+<details><summary>Mở cuộc trò chuyện mới có phải gửi lại link sổ không?</summary><div>
+  <p>Không. Nếu lúc tạo sổ bạn bấm <b>Cho phép</b> lưu vào bộ nhớ, Claude nhớ sổ của bạn. Không thì monyz tự tìm file “monyz” trong Google Drive của bạn.</p>
+</div></details>
+<details><summary>Nhà mình có nhiều người, dùng chung được không?</summary><div>
+  <p>Được. Một sổ cho cả nhà, ghi rõ ai chi. Chia sẻ file sổ cho người nhà như mọi file Google Sheets; mỗi người cài monyz vào Claude của mình là cùng ghi vào một sổ.</p>
+</div></details>
+<details><summary>Ghi nhầm thì sao?</summary><div>
+  <p>Nói với monyz: “khoản học phí hôm qua ghi nhầm, là 10 triệu chứ không phải 12”. monyz chỉ ra đúng dòng, cho bạn xem giá trị cũ và mới, bạn đồng ý mới sửa. Bạn cũng có thể tự sửa thẳng trong file.</p>
+</div></details>
+<details><summary>Mình muốn bỏ monyz thì dữ liệu ra sao?</summary><div>
+  <p>Sổ vẫn là file Google Sheets của bạn, giữ nguyên. Bạn xem, tải về Excel, hoặc xoá lúc nào cũng được.</p>
+</div></details>
+
+<h2 id="rieng-tu">Riêng tư: sổ của bạn là của bạn</h2>
+<details open><summary>Dữ liệu của mình nằm ở đâu?</summary><div>
+  <p>Trong một file Google Sheets <b>trong Google Drive của bạn</b>. monyz không có máy chủ, không có cơ sở dữ liệu, không thu thập gì.</p>
+</div></details>
+<details open><summary>Vậy ai đọc được sổ của mình?</summary><div>
+  <ul>
+    <li><b>Bạn</b>, và người bạn chia sẻ file.</li>
+    <li><b>Claude</b>, khi bạn đang trò chuyện và đã bật trình kết nối Google Sheets. Cuộc trò chuyện được xử lý theo <a href="https://www.anthropic.com/legal/privacy">chính sách quyền riêng tư của Anthropic</a> như mọi cuộc trò chuyện khác của bạn. Dùng ChatGPT thì theo <a href="https://openai.com/policies/privacy-policy/">chính sách của OpenAI</a>.</li>
+    <li><b>monyz (Logidata) không đọc được.</b> monyz chỉ là bộ hướng dẫn chạy trong Claude của bạn.</li>
+  </ul>
+</div></details>
+<details><summary>monyz có hỏi mật khẩu ngân hàng không?</summary><div>
+  <p>Không bao giờ. monyz không cần mật khẩu, số thẻ, mã OTP hay thông tin đăng nhập ngân hàng. Nếu bạn lỡ gửi, monyz sẽ nhắc bạn xoá và không ghi vào sổ.</p>
+</div></details>
+<details><summary>monyz có tự kết nối tài khoản ngân hàng không?</summary><div>
+  <p>Không. monyz không chạm vào tài khoản ngân hàng, không giữ tiền, không chuyển tiền. Mọi số liệu do bạn nói.</p>
+</div></details>
+<details><summary>monyz có tự ghi, tự xoá trong sổ không?</summary><div>
+  <p>monyz chỉ ghi sau khi bạn nói “ok” với bảng xem trước. monyz không xoá dòng, không sửa hàng loạt.</p>
+</div></details>
+<details><summary>Màn “Google chưa xác minh ứng dụng này” có nguy hiểm không?</summary><div>
+  <p>Màn này hiện khi bạn mở dashboard (tuỳ chọn). Đó là mã Apps Script mở nguồn chạy trong tài khoản Google của chính bạn, dữ liệu không đi đâu khác. Bạn có thể <a href="https://github.com/getlogidata/monyz/tree/main/apps_script">đọc mã trên GitHub</a> trước khi cấp quyền. Không muốn thì bỏ qua bước này, ghi sổ qua Claude vẫn bình thường.</p>
+</div></details>
+<details><summary>Claude hỏi “Cho phép chủ đề nhạy cảm trong bộ nhớ?” là sao?</summary><div>
+  <p>Claude coi chuyện tài chính là chủ đề nhạy cảm, nên hỏi bạn trước khi lưu vào bộ nhớ. monyz chỉ nhờ Claude nhớ tên và link sổ của bạn. Cho phép thì lần sau monyz nhớ sổ; từ chối thì monyz tìm sổ trong Drive. Bạn xem và xoá bộ nhớ trong phần Cài đặt của Claude.</p>
+</div></details>
+<details><summary>monyz có bán dữ liệu hay quảng cáo không?</summary><div>
+  <p>Không. monyz không có dữ liệu của bạn để bán, không quảng cáo, không bán sản phẩm tài chính, không nhận hoa hồng.</p>
+</div></details>
+
+<h2 id="gioi-han">Giới hạn</h2>
+<details><summary>monyz có thay được chuyên gia tài chính không?</summary><div>
+  <p>Không. monyz đưa gợi ý dựa trên số liệu trong sổ và các giả định nói rõ. monyz không khuyên mua mã cổ phiếu cụ thể, không hứa lợi nhuận. Việc lớn (vay mua nhà, đầu tư lớn, thuế) bạn nên hỏi thêm chuyên gia.</p>
+</div></details>
+<details><summary>monyz có đoán giá vàng, lãi suất không?</summary><div>
+  <p>Không tự đoán. Bạn báo giá, monyz ghi. Thiếu số thì monyz hỏi.</p>
+</div></details>
+
+<div class="note" style="margin-top:var(--mz-s-6)"><p><i>monyz đưa gợi ý dựa trên số liệu trong sổ của bạn và các giả định nêu rõ, không phải tư vấn tài chính chuyên nghiệp. Hãy kiểm lại với hợp đồng/sao kê và cân nhắc hoàn cảnh riêng trước khi quyết định.</i></p></div>
+
+<p style="margin-bottom:var(--mz-s-7)"><b>Còn câu hỏi?</b> Mở một <a href="https://github.com/getlogidata/monyz/issues">issue trên GitHub</a>.</p>
+</div>
+</main>
+<!--#foot-->
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo-white.svg" alt="monyz" width="94" height="34"></a>
+    <p class="tag">Chia trước cho yên, tiêu sau cho vui.</p>
+    <ul>
+      <li><a href="../cai-dat/">Cài đặt</a></li>
+      <li><a href="../cach-dung/">Cách dùng</a></li>
+      <li><a href="../hoi-dap/">Hỏi đáp</a></li>
+      <li><a href="../hoi-dap/#rieng-tu">Riêng tư</a></li>
+      <li><a href="https://github.com/getlogidata/monyz">GitHub</a></li>
+    </ul>
+    <p>Mã nguồn mở, giấy phép MIT. monyz do <b>Logidata</b> phát triển.</p>
+    <p class="disc">monyz đưa gợi ý dựa trên số liệu trong sổ của bạn, không phải tư vấn tài chính chuyên nghiệp.</p>
+  </div>
+</footer>
+<!--/foot-->
+</body>
+</html>

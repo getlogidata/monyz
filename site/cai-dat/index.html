@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài monyz trong vài phút</title>
+<meta name="description" content="Tải monyz lên Claude bằng một đường link, rồi nói “tạo sổ monyz cho nhà mình”. Không cần biết công thức, không cần cài app.">
+<!--#head-->
+<meta name="theme-color" content="#0F5C55">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/be-vietnam-pro-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<!--/head-->
+</head>
+<body>
+<!--#top-->
+<a class="skip" href="#main">Bỏ qua, tới nội dung</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo.svg" alt="monyz" width="99" height="36"></a>
+    <nav class="nav" id="nav" aria-label="Chính">
+      <a href="../cach-dung/">Cách dùng</a>
+      <a href="../hoi-dap/">Hỏi đáp</a>
+      <a href="../phat-trien/">Cho người phát triển</a>
+    </nav>
+    <a class="btn btn-pri btn-nav" href="../cai-dat/">Cài monyz</a>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">☰</button>
+  </div>
+</header>
+<!--/top-->
+<main id="main" class="doc">
+
+<div class="wrap narrow pagehead">
+  <img class="figure-char" src="../assets/brand/monyz-chao.svg" alt="" width="110" height="92">
+  <h1>Cài monyz trong vài phút</h1>
+  <p class="lead">Bạn cần một tài khoản <a href="https://claude.ai">Claude</a> (gói Free cũng được) và một tài khoản Google. Không cần biết công thức, không cần cài app mới.</p>
+  <ul class="toc" aria-label="Mục lục">
+    <li><a href="#chuan-bi">1. Chuẩn bị</a></li>
+    <li><a href="#cai">2. Cài monyz</a></li>
+    <li><a href="#tao-so">3. Tạo sổ</a></li>
+    <li><a href="#cau-dau-tien">4. Nói câu đầu tiên</a></li>
+    <li><a href="#dashboard">5. Dashboard</a></li>
+    <li><a href="#cap-nhat">6. Cập nhật</a></li>
+    <li><a href="#mo-rong">7. Mở rộng</a></li>
+    <li><a href="#loi">Gặp lỗi?</a></li>
+  </ul>
+</div>
+
+<div class="wrap narrow">
+
+<h2 id="chuan-bi">1. Chuẩn bị (một lần)</h2>
+<p>Làm trên máy tính, ở <a href="https://claude.ai">claude.ai</a> hoặc ứng dụng Claude cho máy tính.</p>
+<ol>
+  <li><b>Kết nối Google Drive và Google Sheets.</b> Vào <b>Cài đặt → Trình kết nối</b> (Settings → Connectors), bật <b>Google Drive</b> và <b>Google Sheets</b>, đăng nhập tài khoản Google bạn muốn để sổ.</li>
+  <li><b>Kiểm tra tạo tệp đang bật.</b> Mục <b>Code execution and file creation</b> trong Cài đặt thường đã bật sẵn. Nếu đang tắt thì bật lên.</li>
+</ol>
+<div class="note info"><p><b>Vì sao cần?</b> “Trình kết nối” (connector) là cầu nối để Claude đọc và ghi vào file Google Sheets của bạn. Claude chỉ đụng tới file bạn cho phép.</p></div>
+
+<h2 id="cai">2. Cài monyz</h2>
+<p>monyz là một “skill”: bộ hướng dẫn giúp Claude biết cách giữ sổ tài chính theo cách của monyz. Bạn cài nó như một plugin.</p>
+<ol>
+  <li>Ở thanh bên trái của Claude, bấm <b>Plugin</b> → nút <b>Thêm</b> → <b>Tải lên plugin</b>.</li>
+</ol>
+<img class="shot" src="../assets/img/cai-dat/01-plugin-them-tai-len.png" alt="Trang Plugin của Claude, menu Thêm đang mở, mục Tải lên plugin ở trên cùng" width="995" height="300" loading="lazy">
+<ol start="2">
+  <li>Ở ô <b>Tệp plugin</b>, dán đường link này (không cần tải file về máy):</li>
+</ol>
+<div class="copy"><code>https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip</code><button type="button">Sao chép</button></div>
+<ol start="3">
+  <li>Claude hiện phần <b>Xem trước</b> có tên <b>monyz</b> và mô tả. Bấm <b>Tải lên</b>.</li>
+</ol>
+<img class="shot" src="../assets/img/cai-dat/02-tai-len-plugin.png" alt="Màn Tải lên plugin: ô Tệp plugin đã có monyz-skill.zip, phần Xem trước ghi monyz, nút Tải lên" width="995" height="630" loading="lazy">
+<p class="caption">Ảnh chụp trên tài khoản Claude Free dùng để thử, giao diện tiếng Việt.</p>
+<p>Dán link không được? Tải file <a href="https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip">monyz-skill.zip</a> về máy, rồi chọn file đó ở cùng ô <b>Tệp plugin</b>.</p>
+
+<h3>Trên điện thoại</h3>
+<p>Ứng dụng Claude trên điện thoại không có mục tải plugin lên. Bạn cài <b>một lần trên máy tính</b> như trên, xong mở app điện thoại (cùng tài khoản) là monyz đã có sẵn.</p>
+
+<h3>Kiểm tra đã cài xong</h3>
+<p>Mở một cuộc trò chuyện mới, nói “monyz ơi, bạn làm được gì?”. monyz sẽ giới thiệu mình.</p>
+
+<h2 id="tao-so">3. Tạo sổ</h2>
+<p>Trong cuộc trò chuyện, nói:</p>
+<div class="copy"><code>Tạo sổ monyz cho nhà mình</code><button type="button">Sao chép</button></div>
+<p>monyz hỏi gộp vài ý trong một tin: tên sổ, nhà mình có những ai, đang dùng ngân hàng, ví nào, có dùng 9 hũ mặc định không, thu nhập tháng (không muốn nói thì bỏ qua). Trả lời bằng lời bình thường là được.</p>
+<p>Khoảng một phút sau, monyz tạo một file Google Sheets tên <b>monyz - …</b> trong Drive của bạn, đề xuất kế hoạch chia hũ cho tháng này, rồi gửi bạn link sổ và link dashboard.</p>
+<div class="note"><p><b>Claude hỏi “Cho phép chủ đề nhạy cảm trong bộ nhớ?”</b> Claude coi chuyện tiền là chủ đề nhạy cảm. Bấm <b>Cho phép</b> để lần sau monyz nhớ sổ của bạn. Từ chối cũng không sao: monyz sẽ tự tìm file “monyz” trong Drive của bạn.</p></div>
+<p><b>Đã có sổ rồi?</b> Cứ nói chuyện bình thường, ví dụ “hôm nay đổ xăng 80k”: monyz tự tìm sổ trong Drive. Nếu monyz thấy bạn đã có sổ mà bạn lại nói “tạo sổ”, monyz sẽ hỏi dùng sổ cũ hay tạo thêm sổ mới (ví dụ sổ ghi hộ bố mẹ).</p>
+<p><b>monyz không tạo hộ được</b> (chưa bật trình kết nối Drive chẳng hạn)? monyz sẽ gửi một đường link. Bấm vào → <b>Tạo bản sao</b> → dán link file mới vào khung chat. Bạn cũng có thể tự <a href="https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/copy">tạo bản sao sổ trống</a> rồi gửi link cho monyz.</p>
+<p><b>Muốn xem thử trước?</b> Mở <a href="https://docs.google.com/spreadsheets/d/1kM3-wJnmc8kRz0NgVrInSOEUfzkYvKx_a1KruUado9A/edit">Sổ demo</a>: sổ của một gia đình hư cấu, chỉ để xem.</p>
+
+<h2 id="cau-dau-tien">4. Nói câu đầu tiên</h2>
+<p>Vài câu để bắt đầu:</p>
+<div class="copy"><code>Lương về 18 triệu, chia hũ giúp mình.</code><button type="button">Sao chép</button></div>
+<div class="copy"><code>Tài khoản Vietcombank đang có 35 triệu.</code><button type="button">Sao chép</button></div>
+<div class="copy"><code>Nhà mình đang vay mua nhà, còn nợ 800 triệu, lãi 9%/năm.</code><button type="button">Sao chép</button></div>
+<div class="copy"><code>Có 5 chỉ vàng, mua giá 7,5 triệu một chỉ.</code><button type="button">Sao chép</button></div>
+<p>monyz luôn hiện bảng cho bạn xem trước. Bạn nói <b>“ok”</b> thì mới ghi.</p>
+<div class="note"><p><b>Dùng gói Claude Free?</b> Gói Free có hạn mức tin nhắn, thường đủ cho vài lần ghi sổ mỗi đợt. Mẹo: gộp nhiều khoản trong một tin (“hôm nay: chợ 300k, xăng 80k”) và chỉ ghi các khoản lớn. Gói Free đủ để dùng thử; dùng hằng ngày thì nên dùng gói Pro.</p></div>
+
+<h2 id="dashboard">5. Dashboard trên điện thoại (tuỳ chọn)</h2>
+<p>Tab <b>Dashboard</b> trong sổ đã có sẵn các số chính, xem được ngay. Muốn xem đẹp hơn, có biểu đồ, xem tốt trên điện thoại thì mở link dashboard monyz gửi lúc tạo sổ (hoặc hỏi “gửi mình link dashboard”).</p>
+<ol>
+  <li>Lần đầu, Google hỏi cấp quyền và có thể hiện màn <b>“Google chưa xác minh ứng dụng này”</b>. Bấm <b>Nâng cao → Đi tới monyz</b> → <b>Cho phép</b>.</li>
+  <li>Trên điện thoại: mở link dashboard, chọn <b>Thêm vào màn hình chính</b> để lần sau bấm là mở.</li>
+</ol>
+<div class="note info"><p><b>Vì sao có màn “chưa xác minh”?</b> Dashboard là mã Apps Script mở nguồn chạy trong tài khoản Google của chính bạn; monyz không có máy chủ riêng nên không qua bước xác minh của Google. Bước này <b>không bắt buộc</b>: không cấp quyền thì bạn vẫn ghi sổ qua Claude bình thường.</p></div>
+
+<h2 id="cap-nhat">6. Cập nhật monyz</h2>
+<p>Khi có bản mới, hoặc khi monyz báo “sổ của bạn mới hơn phiên bản monyz đang cài”: làm lại đúng bước 2 (Plugin → Thêm → Tải lên plugin → dán cùng đường link). Claude hỏi <b>“Thay thế plugin hiện có?”</b>, bấm <b>Thay thế</b>.</p>
+<img class="shot" src="../assets/img/cai-dat/03-thay-the.png" alt="Hộp thoại Thay thế plugin hiện có, nút Thay thế" width="440" height="180" loading="lazy" style="max-width:min(440px,100%)">
+<p>Bản cũ được thay, không thành hai monyz. Sổ của bạn giữ nguyên.</p>
+
+<h2 id="mo-rong">7. Mở rộng, khi bạn đã quen</h2>
+<h3>Tạo Project “monyz”</h3>
+<p>Nếu bạn có nhiều sổ (sổ nhà mình, sổ ghi hộ bố mẹ), tạo một <b>Dự án</b> (Project) tên “monyz” trong Claude và dán link các sổ vào phần hướng dẫn của dự án. Mọi cuộc trò chuyện trong dự án đó đều biết sổ nào là sổ nào, khỏi phải chọn mỗi lần.</p>
+<h3>Dùng chung với người nhà</h3>
+<p>Chia sẻ file sổ cho người nhà (quyền chỉnh sửa) như mọi file Google Sheets. Mỗi người cài monyz vào Claude của mình là cùng ghi vào một sổ được.</p>
+
+<h2 id="loi">Gặp lỗi?</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead>
+  <tbody>
+    <tr><td>Dán link vào khung chat (“cài skill này: …”) mà không cài được</td><td>Đúng vậy, cách đó không cài được trên gói Free. Dùng <b>Plugin → Thêm → Tải lên plugin</b> ở bước 2.</td></tr>
+    <tr><td>Ô Tệp plugin không nhận link</td><td>Tải <a href="https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip">monyz-skill.zip</a> về máy rồi chọn file.</td></tr>
+    <tr><td>Claude không ghi được vào sổ</td><td>Kiểm tra trình kết nối Google Sheets đã bật và đăng nhập đúng tài khoản Google có file sổ.</td></tr>
+    <tr><td>monyz không “lên tiếng” khi mình nói chuyện tiền</td><td>Gọi tên: “monyz ơi, ghi giúp mình …”.</td></tr>
+    <tr><td>Claude báo hết lượt tin nhắn</td><td>Gói Free có hạn mức. Gộp nhiều khoản trong một tin, hoặc nâng lên gói Pro.</td></tr>
+    <tr><td>Tổ chức của mình chặn cài plugin</td><td>Hỏi quản trị viên, hoặc dùng tài khoản Claude cá nhân.</td></tr>
+    <tr><td>Khác</td><td>Xem <a href="../hoi-dap/">Hỏi đáp</a> hoặc mở một <a href="https://github.com/getlogidata/monyz/issues">issue trên GitHub</a>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="actions" style="margin:var(--mz-s-7) 0"><a class="btn btn-sec" href="../cach-dung/">Xem monyz làm được gì →</a></div>
+</div>
+</main>
+<!--#foot-->
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo-white.svg" alt="monyz" width="94" height="34"></a>
+    <p class="tag">Chia trước cho yên, tiêu sau cho vui.</p>
+    <ul>
+      <li><a href="../cai-dat/">Cài đặt</a></li>
+      <li><a href="../cach-dung/">Cách dùng</a></li>
+      <li><a href="../hoi-dap/">Hỏi đáp</a></li>
+      <li><a href="../hoi-dap/#rieng-tu">Riêng tư</a></li>
+      <li><a href="https://github.com/getlogidata/monyz">GitHub</a></li>
+    </ul>
+    <p>Mã nguồn mở, giấy phép MIT. monyz do <b>Logidata</b> phát triển.</p>
+    <p class="disc">monyz đưa gợi ý dựa trên số liệu trong sổ của bạn, không phải tư vấn tài chính chuyên nghiệp.</p>
+  </div>
+</footer>
+<!--/foot-->
+</body>
+</html>

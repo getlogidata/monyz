@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cho người phát triển · monyz</title>
+<meta name="description" content="Cấu trúc dữ liệu sổ monyz, skill, Apps Script, cách đóng góp. Giấy phép MIT.">
+<!--#head-->
+<meta name="theme-color" content="#0F5C55">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/be-vietnam-pro-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+<!--/head-->
+</head>
+<body>
+<!--#top-->
+<a class="skip" href="#main">Bỏ qua, tới nội dung</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo.svg" alt="monyz" width="99" height="36"></a>
+    <nav class="nav" id="nav" aria-label="Chính">
+      <a href="../cach-dung/">Cách dùng</a>
+      <a href="../hoi-dap/">Hỏi đáp</a>
+      <a href="../phat-trien/" aria-current="page">Cho người phát triển</a>
+    </nav>
+    <a class="btn btn-pri btn-nav" href="../cai-dat/">Cài monyz</a>
+    <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">☰</button>
+  </div>
+</header>
+<!--/top-->
+<main id="main" class="doc">
+
+<div class="wrap narrow pagehead">
+  <img src="../assets/brand/mark.svg" alt="" width="56" height="56" style="width:56px;margin-bottom:var(--mz-s-3)">
+  <h1>Cho người phát triển</h1>
+  <p class="lead">monyz là mã nguồn mở, giấy phép MIT. Repo: <a href="https://github.com/getlogidata/monyz">getlogidata/monyz</a>.</p>
+</div>
+
+<div class="wrap narrow">
+
+<h2 id="thanh-phan">monyz gồm những gì</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Phần</th><th>Thư mục</th><th>Vai trò</th></tr></thead>
+  <tbody>
+    <tr><td>Skill</td><td><code>skill/monyz/</code></td><td><code>SKILL.md</code> + <code>references/</code>: quy tắc đọc, ghi, tư vấn, tạo sổ. Đóng gói thành <code>monyz-skill.zip</code> ở mỗi bản phát hành.</td></tr>
+    <tr><td>Sổ (template)</td><td>Google Sheets</td><td>Template trống + Sổ demo; sổ nào cũng sinh từ một bản gốc nên luôn đúng cấu trúc.</td></tr>
+    <tr><td>Apps Script</td><td><code>apps_script/</code></td><td>Thư viện: dashboard HTML (chỉ đọc), báo cáo, cài đặt và nâng cấp cấu trúc. Đẩy bằng clasp.</td></tr>
+    <tr><td>Dữ liệu mẫu</td><td><code>samples/</code></td><td>Sổ hư cấu hoàn toàn (CSV) + script sinh và kiểm.</td></tr>
+    <tr><td>Script</td><td><code>scripts/</code></td><td><code>monyz.py</code> (đọc/ghi sổ từ Claude Code), bản tham chiếu Python của công thức báo cáo, đóng gói skill.</td></tr>
+    <tr><td>Kiểm thử</td><td><code>tests/</code></td><td>Test công thức báo cáo, đọc số tiền, công thức tab Kiểm tra.</td></tr>
+    <tr><td>Web</td><td><code>site/</code></td><td>Trang này (GitHub Pages).</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Dữ liệu đi đâu</h3>
+<svg viewBox="0 0 760 230" role="img" aria-labelledby="arch-t arch-d" style="margin:var(--mz-s-4) 0;width:100%">
+  <title id="arch-t">Sơ đồ luồng dữ liệu monyz</title>
+  <desc id="arch-d">Người dùng nói với Claude có cài skill monyz. Claude đọc và ghi sổ qua trình kết nối Google Sheets. Sổ là một file trong Drive của người dùng. Dashboard Apps Script chỉ đọc sổ. Không có máy chủ monyz ở giữa.</desc>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#127A6B"/></marker></defs>
+  <g font-family="Be Vietnam Pro, system-ui, sans-serif" font-size="14" fill="#23302E">
+    <rect x="10" y="40" width="150" height="70" rx="14" fill="#FFFFFF" stroke="#EAE3D4" stroke-width="2"/>
+    <text x="85" y="72" text-anchor="middle" font-weight="600">Người dùng</text>
+    <text x="85" y="94" text-anchor="middle" fill="#5B6B68" font-size="12">nói bằng lời</text>
+    <rect x="290" y="40" width="190" height="70" rx="14" fill="#DDF3EE" stroke="#127A6B" stroke-width="2"/>
+    <text x="385" y="72" text-anchor="middle" font-weight="600">Claude + skill monyz</text>
+    <text x="385" y="94" text-anchor="middle" fill="#5B6B68" font-size="12">bảng xem trước, chờ “ok”</text>
+    <rect x="590" y="40" width="160" height="70" rx="14" fill="#FFF8EC" stroke="#E0A12A" stroke-width="2"/>
+    <text x="670" y="72" text-anchor="middle" font-weight="600">Sổ (Google Sheets)</text>
+    <text x="670" y="94" text-anchor="middle" fill="#5B6B68" font-size="12">trong Drive người dùng</text>
+    <rect x="590" y="150" width="160" height="60" rx="14" fill="#FFFFFF" stroke="#EAE3D4" stroke-width="2"/>
+    <text x="670" y="178" text-anchor="middle" font-weight="600">Dashboard</text>
+    <text x="670" y="197" text-anchor="middle" fill="#5B6B68" font-size="12">Apps Script, chỉ đọc</text>
+    <line x1="162" y1="75" x2="286" y2="75" stroke="#127A6B" stroke-width="2.5" marker-end="url(#ah)"/>
+    <line x1="482" y1="75" x2="586" y2="75" stroke="#127A6B" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <text x="534" y="62" text-anchor="middle" fill="#5B6B68" font-size="11">connector</text>
+    <line x1="670" y1="112" x2="670" y2="146" stroke="#127A6B" stroke-width="2.5" marker-start="url(#ah)"/>
+    <text x="385" y="160" text-anchor="middle" fill="#0F5C55" font-weight="600">Không có máy chủ monyz ở giữa</text>
+  </g>
+</svg>
+
+<h2 id="du-lieu">Cấu trúc dữ liệu</h2>
+<p>Một sổ monyz là một file Google Sheets gồm các tab sau. Chi tiết từng cột: <a href="https://github.com/getlogidata/monyz/blob/main/docs/data_model.md">docs/data_model.md</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tab</th><th>Vai trò</th></tr></thead>
+  <tbody>
+    <tr><td>Cài đặt</td><td>Khoá–giá trị: tên sổ, thành viên, mục tiêu tiết kiệm, quỹ dự phòng, phiên bản cấu trúc</td></tr>
+    <tr><td>Hũ</td><td>Danh sách hũ, nhóm, tính chất Tiêu dùng/Tích luỹ</td></tr>
+    <tr><td>Tài khoản</td><td>Tài khoản/ví, hũ gắn kèm, có theo dõi số dư không, giữ hộ cho ai</td></tr>
+    <tr><td>Giao dịch</td><td>Sổ cái: loại giao dịch, Từ TK → Đến TK, phần gốc/lãi</td></tr>
+    <tr><td>Tài sản · Định giá</td><td>Tài sản theo lớp (tháp), định giá theo thời điểm (chỉ thêm, không sửa)</td></tr>
+    <tr><td>Khoản vay · Lịch kì vay</td><td>Đi vay/cho vay, vay nội bộ giữa các hũ, lịch gốc/lãi theo kì</td></tr>
+    <tr><td>Kế hoạch hũ · Mục tiêu phân bổ</td><td>Kế hoạch tháng theo hũ, tỉ lệ tháp mong muốn</td></tr>
+    <tr><td>Dashboard · Báo cáo · Kiểm tra</td><td>Do công thức/Apps Script tính; tab Kiểm tra đánh dấu dòng lỗi</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Quy tắc chính: dòng 1 là tiêu đề, ghép cột theo <b>tên</b> tiêu đề; số tiền luôn dương, chiều tiền do Loại quyết định; gốc + lãi = Số tiền; chỉ thêm dòng, không sửa lịch sử.</p>
+
+<h2 id="phien-ban">Phiên bản</h2>
+<ul>
+  <li>Skill ghi <code>skill_version</code> và phiên bản cấu trúc nó hiểu; sổ ghi <code>schema_version</code> ở tab Cài đặt.</li>
+  <li>Sổ mới hơn skill: skill báo cần cập nhật và không ghi. Sổ cũ hơn: skill đề nghị nâng cấp sổ.</li>
+  <li>Một nguồn: <code>MONYZ_SCHEMA</code> (<code>apps_script/library/Setup.gs</code>) sinh tài liệu cấu trúc cho skill, bước nâng cấp và template.</li>
+  <li>Phát hành: đẩy tag <code>vX.Y.Z</code> khớp <code>skill_version</code>; workflow chạy test rồi đính <code>monyz-skill.zip</code> vào GitHub Release (<a href="https://github.com/getlogidata/monyz/blob/main/docs/release.md">docs/release.md</a>).</li>
+</ul>
+
+<h2 id="phat-trien-local">Chạy test</h2>
+<div class="copy"><code>node tests/test_reports.js &amp;&amp; node tests/test_parse_money.js &amp;&amp; node tests/test_formulas.js &amp;&amp; python samples/check_samples.py</code><button type="button">Sao chép</button></div>
+<p>Sửa web: chỉnh các trang trong <code>site/</code>, rồi chạy <code>python site/build.py</code> để cập nhật đầu trang, chân trang dùng chung.</p>
+
+<h2 id="dong-gop">Đóng góp</h2>
+<ul>
+  <li>Báo lỗi, đề xuất: <a href="https://github.com/getlogidata/monyz/issues">GitHub Issues</a>.</li>
+  <li>Pull request: chạy test trước khi gửi. <b>Không đưa số liệu hay tên thật</b> vào ví dụ, test, ảnh chụp.</li>
+  <li>Sửa skill: giữ giọng nhân vật ở mục “Tính cách monyz” trong <code>SKILL.md</code>. Web hứa gì thì skill phải làm được.</li>
+</ul>
+
+<h2 id="giay-phep">Giấy phép</h2>
+<p style="margin-bottom:var(--mz-s-7)"><a href="https://github.com/getlogidata/monyz/blob/main/LICENSE">MIT</a>. monyz do Logidata phát triển. Chữ Be Vietnam Pro theo giấy phép <a href="../assets/fonts/OFL.txt">SIL OFL</a>.</p>
+</div>
+</main>
+<!--#foot-->
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="monyz, về trang chủ"><img src="../assets/brand/logo-white.svg" alt="monyz" width="94" height="34"></a>
+    <p class="tag">Chia trước cho yên, tiêu sau cho vui.</p>
+    <ul>
+      <li><a href="../cai-dat/">Cài đặt</a></li>
+      <li><a href="../cach-dung/">Cách dùng</a></li>
+      <li><a href="../hoi-dap/">Hỏi đáp</a></li>
+      <li><a href="../hoi-dap/#rieng-tu">Riêng tư</a></li>
+      <li><a href="https://github.com/getlogidata/monyz">GitHub</a></li>
+    </ul>
+    <p>Mã nguồn mở, giấy phép MIT. monyz do <b>Logidata</b> phát triển.</p>
+    <p class="disc">monyz đưa gợi ý dựa trên số liệu trong sổ của bạn, không phải tư vấn tài chính chuyên nghiệp.</p>
+  </div>
+</footer>
+<!--/foot-->
+</body>
+</html>
