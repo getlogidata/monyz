@@ -17,10 +17,14 @@ Kết quả:
 
 | Tìm được | Làm |
 |---|---|
-| 1 sổ | Nói tên sổ ("Mình thấy sổ **Nhà An**"), dùng luôn. Người dùng đang muốn tạo sổ mới thì hỏi: dùng sổ này hay tạo thêm sổ khác (vd. sổ ghi hộ bố mẹ)? |
+| 1 sổ | Người dùng đang ghi/hỏi: nói tên sổ ("Mình thấy sổ **Nhà An**"), dùng luôn. Người dùng đang muốn **tạo sổ mới**: **luôn hỏi** dùng sổ này hay tạo thêm sổ khác (vd. sổ ghi hộ bố mẹ), kèm tình trạng sổ (số giao dịch, tên sổ). Không tự quyết dùng lại. |
 | Nhiều sổ | Liệt kê theo `Tên sổ`, hỏi chọn sổ nào. |
 | Không có | Hỏi một câu: "Bạn đã có sổ monyz chưa? Có thì dán link vào đây, chưa thì mình tạo sổ mới cho bạn nhé." |
 | Không có connector Drive | Hỏi link sổ; người dùng chưa có sổ thì sang §2. |
+
+Sổ chỉ được gọi là **trống** khi cột A tab `Giao dịch` không có dữ liệu từ dòng 2 trở xuống và tab `Tài khoản` chỉ có
+`TIEN_MAT`. Phải đọc hai tab này rồi mới nói "sổ còn trống"; đoán theo tên file hay ngày tạo là sai. Kể cả sổ trống, dùng
+lại vẫn phải được người dùng đồng ý (người dùng có thể muốn một file riêng).
 
 Sau khi chọn được sổ: kiểm sổ đầu phiên (SKILL.md §1.1) trước khi ghi, như mọi sổ khác.
 
@@ -91,7 +95,9 @@ Sổ vừa sao chép là sổ của người dùng, do chính skill tạo: đư�
 
 ## 3. Nhớ sổ cho các cuộc chat sau
 
-1. Nhờ bộ nhớ của Claude/ChatGPT ghi một câu: "Sổ monyz của <tên người dùng> tên **<Tên sổ>**:
+1. Claude coi chuyện tài chính là chủ đề nhạy cảm: khi lưu, có thể hiện hộp "Cho phép chủ đề nhạy cảm trong bộ nhớ?".
+   Nói trước một câu: "Claude sẽ hỏi cho phép lưu vào bộ nhớ, bạn bấm **Cho phép** để lần sau mình nhớ sổ nhé; Từ chối
+   cũng được, mình sẽ tìm sổ trong Drive." Rồi nhờ bộ nhớ của Claude/ChatGPT ghi một câu: "Sổ monyz của <tên người dùng> tên **<Tên sổ>**:
    https://docs.google.com/spreadsheets/d/<mã file>". Nền tảng không có bộ nhớ hoặc đang tắt thì bỏ qua: lần sau §1 bước 2
    (tìm trong Drive) vẫn tìm ra.
 2. Người dùng có nhiều sổ (sổ mình + sổ ghi hộ bố mẹ): gợi ý tạo Project "monyz" và dán các link sổ vào hướng dẫn của
