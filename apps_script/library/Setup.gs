@@ -752,6 +752,17 @@ function colLetter_(n) {
 }
 
 /**
+ * Vùng dữ liệu một cột (từ dòng 2 tới hết tab) dùng trong công thức, cú pháp en_US.
+ * KHÔNG viết 'Tab'!X2:X: tab trống mà ghi bằng values.append (connector Sheets của AI), Sheets chèn dòng ngay dưới
+ * tiêu đề và dời mọi tham chiếu X2:X thành X4:X, nên dòng đầu biến mất khỏi Dashboard / Kiểm tra (T330).
+ * Tham chiếu cả cột X:X không bị dời khi chèn dòng.
+ */
+function colRange_(tabName, L) {
+  var c = "'" + tabName + "'!" + L + ':' + L;
+  return 'INDEX(' + c + ',2):INDEX(' + c + ',ROWS(' + c + '))';
+}
+
+/**
  * Ghi công thức viết theo cú pháp en_US (dấu phẩy ngăn đối số, {"a","b"}). setFormula đọc công thức theo locale của
  * file: sổ vi_VN cần dấu chấm phẩy, nên ghi thẳng sẽ ra #ERROR! (thấy khi nâng cấp file DEV, T329). Tạm đổi locale sang
  * en_US, ghi, rồi trả lại: Sheets lưu công thức dạng nội bộ, đổi locale chỉ đổi cách hiển thị.
@@ -786,8 +797,7 @@ function checkFormula_(colOf) {
     t.columns.forEach(function (c) { if (c[1] === key) label = c[0]; });
     var n = colOf(tabKey, label);
     if (!n) throw new Error('monyz: tab ' + t.name + ' thiếu cột ' + label);
-    var L = colLetter_(n);
-    return "'" + t.name + "'!" + L + '2:' + L;
+    return colRange_(t.name, colLetter_(n));
   };
   var v = {}; // tên biến LET theo key cột Giao dịch
   ['txn_id', 'date', 'type', 'amount', 'from_account', 'to_account', 'jar_id', 'category', 'asset_id', 'loan_id',
@@ -814,7 +824,7 @@ function checkFormula_(colOf) {
   // mã tham chiếu chưa khai (cột A của tab đích là mã)
   var refTab = { from_account: 'accounts', to_account: 'accounts', jar_id: 'jars', asset_id: 'assets', loan_id: 'loans' };
   Object.keys(refTab).forEach(function (f) {
-    var dst = "'" + schemaTab_(refTab[f]).name + "'!A2:A";
+    var dst = colRange_(schemaTab_(refTab[f]).name, 'A');
     m.push('IF((' + v[f] + '<>"")*ISNA(MATCH(' + v[f] + ',' + dst + ',0)),"' + lab[f] + ' """&' + v[f] + '&""" chưa khai; ","")');
   });
   // gốc + lãi = số tiền: Trả nợ/Thu nợ khi có tách gốc/lãi; Bán tài sản luôn

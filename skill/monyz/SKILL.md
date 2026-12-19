@@ -132,7 +132,7 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 ## 4. Quy tắc an toàn (bắt buộc)
 
 1. **Không bịa số.** Thiếu dữ liệu thì nói thiếu và hỏi, hoặc nêu rõ giả định. Không tự đặt lãi suất, giá, thu nhập khi sổ không có.
-2. **Không xoá dòng, không sửa hàng loạt, không ghi đè vùng** khi chưa được người dùng xác nhận rõ ràng từng thay đổi. Mỗi lần ghi chỉ thêm (append) các dòng đã xác nhận.
+2. **Không xoá dòng, không sửa hàng loạt, không ghi đè vùng** khi chưa được người dùng xác nhận rõ ràng từng thay đổi. Mỗi lần ghi chỉ thêm (append) các dòng đã xác nhận. Tab còn trống thì ghi dòng đầu vào `A2` bằng update values, không append (xem `references/mapping_giao_dich.md`).
 3. **Không sửa tab Báo cáo** và các ô công thức. Không đổi tên tab/cột.
 4. Không ghi số âm (trừ Phần lãi của Bán tài sản). Kiểm `gốc + lãi = Số tiền` trước khi ghi.
 5. Giữ riêng tư: không chép dữ liệu sổ sang dịch vụ khác, không đưa tên/số thật vào ví dụ.

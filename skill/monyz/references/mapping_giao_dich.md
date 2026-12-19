@@ -118,6 +118,12 @@ Ghi qua connector (API) thì `onEdit` của Apps Script **không chạy** và da
 
 Chế độ nhập giá trị: `USER_ENTERED` (để ngày được hiểu là ngày). Thêm dòng vào ngay dưới dòng có dữ liệu cuối cùng (append), không ghi đè dòng có sẵn.
 
+**Tab còn trống (chỉ có dòng tiêu đề, thường là sổ mới):** KHÔNG dùng append cho lần ghi đầu. Append vào tab trống làm
+Sheets chèn dòng ngay dưới tiêu đề: dòng mới mang định dạng tiêu đề (nền tối, chữ đậm, ngày hiện thành số như `46375`) và
+mất dropdown. Thay vào đó ghi đè vùng trống bằng update values, bắt đầu từ `A2` (vd. `'Giao dịch'!A2:S3` cho 2 dòng).
+Đây là ngoại lệ duy nhất của quy tắc "không ghi đè vùng": chỉ áp khi đã đọc và thấy từ dòng 2 trở xuống trống hết. Từ
+lần ghi thứ hai (tab đã có dữ liệu) thì append như thường. Áp cho mọi tab (Giao dịch, Tài khoản, Tài sản, Khoản vay…).
+
 **Sau khi ghi**
 
 1. Đọc lại các dòng vừa ghi: đúng cột, Số tiền là số (không bị thành chữ), Ngày là ngày.

@@ -16,8 +16,7 @@ const colOf = (key, label) => tab(key).columns.findIndex(c => c[0] === label) + 
 const ref = (key, field) => {
   const t = tab(key), c = t.columns.find(x => x[1] === field);
   assert.ok(c, `tab ${t.name} không có cột ${field}`);
-  const L = ctx.colLetter_(colOf(key, c[0]));
-  return `'${t.name}'!${L}2:${L}`;
+  return ctx.colRange_(t.name, ctx.colLetter_(colOf(key, c[0])));
 };
 
 function balanced(name, f) {
@@ -39,8 +38,14 @@ function balanced(name, f) {
 }
 
 let n = 0;
-balanced('Kiểm tra', ctx.checkFormula_(colOf)); n++;
+const chk = ctx.checkFormula_(colOf);
+balanced('Kiểm tra', chk); n++;
 const db = ctx.dbFormulas_(ref);
+// T330: vùng hở dạng 'Tab'!X2:X bị Sheets dời thành X4:X khi AI append vào tab trống → cấm trong công thức sinh ra
+for (const [name, f] of [['Kiểm tra', chk]].concat(Object.entries(db).map(([c, f]) => ['Dashboard!' + c, f]))) {
+  const bad = f.match(/![A-Z]{1,3}\d+:[A-Z]{1,3}(?![\d])/);
+  assert.ok(!bad, `${name}: còn vùng hở ${bad && bad[0]}, dùng colRange_`); n++;
+}
 for (const [cell, f] of Object.entries(db)) { balanced('Dashboard!' + cell, f); n++; }
 // SUMIFS/COUNTIFS không trải mảng trong ARRAYFORMULA: chỉ được dùng bên trong LAMBDA (theo từng mã)
 for (const [cell, f] of Object.entries(db)) {

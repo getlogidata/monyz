@@ -148,7 +148,7 @@ var DB_TABLE_ROWS = 14;   // bảng Số dư tài khoản / Dư nợ: tối đa 
 var DB_HELP_COL = 20;     // cột T: bảng tính phụ
 
 /**
- * Công thức vùng số chính: { 'A6': '=...', ... }. ref(tabKey, key) → "'Tab'!X2:X". Thuần (không gọi Sheets).
+ * Công thức vùng số chính: { 'A6': '=...', ... }. ref(tabKey, key) → vùng cột từ dòng 2 (colRange_, Setup.gs). Thuần (không gọi Sheets).
  * Cú pháp en_US (dấu phẩy ngăn đối số); ghi bằng setFormulasEn_ (Setup.gs) để đúng ở mọi locale.
  */
 function dbFormulas_(ref) {
@@ -269,8 +269,7 @@ function dbEnsureFormulaZone_(ss) {
     if (!cols[tabKey]) { var s = ss.getSheetByName(t.name); cols[tabKey] = s ? headerIndex_(s) : {}; }
     var n = cols[tabKey][label];
     if (!n) throw new Error('monyz: tab ' + t.name + ' thiếu cột ' + label);
-    var Lt = colLetter_(n);
-    return "'" + t.name + "'!" + Lt + '2:' + Lt;
+    return colRange_(t.name, colLetter_(n));
   };
   var f = dbFormulas_(ref);
 
