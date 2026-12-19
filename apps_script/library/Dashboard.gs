@@ -235,6 +235,22 @@ function dbFormulas_(ref) {
   f.G6 = "=IFERROR('" + MONYZ_CHECK_TAB + "'!B1,\"-\")";
   f.A2 = '="Tự tính bằng công thức tới hôm nay "&TEXT(TODAY(),"dd/mm/yyyy")&". Biểu đồ và báo cáo tháng: menu monyz → Cập nhật báo cáo."';
 
+  // Nhân vật monyz (P29): tư thế ở U14 (bảng phụ), ảnh ở H1 (ô gộp H1:H6), câu nói ở A3. Thuần công thức nên sổ chưa
+  // cấp quyền Apps Script vẫn thấy. Cùng thứ tự ưu tiên với mascotPose_ (Brand.gs): trống → chào · lỗi → nghĩ ·
+  // tài sản ròng âm hoặc dự phòng dưới mục tiêu → nhắc · còn lại → vui. Câu chào/vui lấy từ mascotLine_.
+  var st = schemaTab_('settings'), tgLabel = null;
+  st.rows.forEach(function (r) { if (r[1] === 'emergency_months_target') tgLabel = r[0]; });
+  var tg = 'IFERROR(VALUE(VLOOKUP("' + tgLabel + '",\'' + st.name + '\'!A:B,2,FALSE)),6)';
+  var q = function (t) { return '"' + t.replace(/"/g, '""') + '"'; };
+  f.U14 = '=LET(n,COUNT(' + T.date + '),e,N(G6),tg,' + tg + ',IF(n=0,"chao",IF(e>0,"nghi",' +
+    'IF(OR(AND(ISNUMBER(A6),A6<0),AND(ISNUMBER(F6),F6<tg)),"nhac","vui"))))';
+  f.H1 = '=IMAGE(' + q(MONYZ_ASSET_BASE + 'monyz-') + '&U14&".png",1)';
+  f.A3 = '=LET(tg,' + tg + ',SWITCH(U14,"chao",' + q(mascotLine_('chao')) + ',' +
+    '"nghi","Có "&G6&" dòng mình chưa hiểu, xem ở tab ' + MONYZ_CHECK_TAB + ' nha. Mình hơi kỹ chuyện số, bạn thông cảm.",' +
+    '"nhac",IF(AND(ISNUMBER(A6),A6<0),"Tài sản ròng đang âm. Mình cùng xem khoản nào nên trả trước nhé.",' +
+    '"Quỹ dự phòng mới đủ "&TEXT(F6,"0.0")&" trên "&tg&" tháng chi tiêu mục tiêu. Mình cùng tính cách bù dần nhé."),' +
+    q(mascotLine_('vui')) + '))';
+
   // Bảng hiển thị (dòng 10..23)
   var N = DB_TABLE_ROWS;
   f.A10 = '=IFERROR(ARRAY_CONSTRAIN(FILTER({AI3:AI,AK3:AK},AI3:AI<>""),' + N + ',2),"(chưa có tài khoản theo dõi số dư)")';
@@ -275,6 +291,12 @@ function dbEnsureFormulaZone_(ss) {
 
   sh.getRange('A1').setValue('Tổng quan tài chính').setFontSize(18).setFontWeight('bold');
   sh.getRange('A2').setFontColor('#666666').setFontStyle('italic');
+  // Nhân vật monyz: ô gộp H1:H6 chứa =IMAGE(), câu nói ở A3 (công thức ở dbFormulas_)
+  sh.getRange('H1:H6').merge().setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setColumnWidth(8, 150);
+  sh.getRange('A3').setFontColor(MONYZ_COLORS.teal800).setFontWeight('bold').setWrap(false);
+  sh.getRange(14, DB_HELP_COL).setValue('Tư thế monyz').setFontColor('#999999');
+  sh.getRange(14, DB_HELP_COL + 1).setFontColor('#999999');
   sh.getRange('A4').setValue('Tài sản và nợ (hôm nay)').setFontWeight('bold').setFontColor('#0b8043');
   var K = DB_KPI_FORMULA.length;
   sh.getRange(5, 1, 1, K).setValues([DB_KPI_FORMULA.map(function (x) { return x[0]; })])

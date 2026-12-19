@@ -7,7 +7,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), assert = r
 const ROOT = path.join(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['Setup.gs', 'Reports.gs', 'Dashboard.gs', 'ReportsSheet.gs']) {
+for (const f of ['MascotSvg.gs', 'Brand.gs', 'Setup.gs', 'Reports.gs', 'Dashboard.gs', 'ReportsSheet.gs']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library', f), 'utf8'), ctx);
 }
 
@@ -47,6 +47,11 @@ for (const [name, f] of [['Kiểm tra', chk]].concat(Object.entries(db).map(([c,
   assert.ok(!bad, `${name}: còn vùng hở ${bad && bad[0]}, dùng colRange_`); n++;
 }
 for (const [cell, f] of Object.entries(db)) { balanced('Dashboard!' + cell, f); n++; }
+// Nhân vật monyz (P29): đủ 4 tư thế, ảnh lấy theo U14, cùng thứ tự ưu tiên với mascotPose_
+for (const p of ctx.MONYZ_POSES) assert.ok(db.U14.includes('"' + p + '"'), 'U14 thiếu tư thế ' + p);
+assert.ok(db.U14.indexOf('"chao"') < db.U14.indexOf('"nghi"') && db.U14.indexOf('"nghi"') < db.U14.indexOf('"nhac"'));
+assert.ok(db.H1.startsWith('=IMAGE("' + ctx.MONYZ_ASSET_BASE) && db.H1.includes('&U14&'));
+assert.ok(db.A3.includes('Kiểm tra') && !/undefined|null/.test(db.U14 + db.A3)); n += 4;
 // SUMIFS/COUNTIFS không trải mảng trong ARRAYFORMULA: chỉ được dùng bên trong LAMBDA (theo từng mã)
 for (const [cell, f] of Object.entries(db)) {
   if (!/^=ARRAYFORMULA/.test(f) || !/(SUMIFS|COUNTIFS)\(/.test(f)) continue;
