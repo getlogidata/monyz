@@ -77,7 +77,7 @@ def foot(root: str) -> str:
       <li><a href="{root}hoi-dap/#rieng-tu">Riêng tư</a></li>
       <li><a href="{REPO}">GitHub</a></li>
     </ul>
-    <p>Mã nguồn mở, giấy phép MIT. monyz do <b>Logidata</b> phát triển.</p>
+    <p>Mã nguồn mở, giấy phép MIT. monyz do <a href="https://logidata.vn"><b>Logidata</b></a> phát triển.</p>
     <p class="disc">monyz đưa gợi ý dựa trên số liệu trong sổ của bạn, không phải tư vấn tài chính chuyên nghiệp.</p>
   </div>
 </footer>"""
