@@ -1,6 +1,6 @@
 # Câu nói → dòng Giao dịch (17 loại)
 
-Nguồn: spec `data_model.md` §3.4 (cột), §4 (Loại + quy tắc Từ/Đến TK).
+Nguồn: [cấu trúc dữ liệu](https://github.com/getlogidata/monyz/blob/main/docs/data_model.md) §3.4 (cột), §4 (Loại + quy tắc Từ/Đến TK).
 
 Quy ước trong bảng ví dụ:
 - Mã tài khoản/hũ/tài sản/khoản vay lấy theo sổ thử [examples/snapshot_thu.json](../examples/snapshot_thu.json). Sổ thật phải tra mã trong tab tương ứng.

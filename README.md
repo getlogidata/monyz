@@ -41,7 +41,7 @@ The skill's language is Vietnamese (Vietnamese money formats, banks and habits);
 | `samples/` | Fully fictional sample book (CSV) + generator and checker |
 | `scripts/` | `monyz.py` (read/write a book from Claude Code), `monyz_ref.py` (Python reference of the report formulas), `gen_dev_loader.py` |
 | `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js`, `node tests/test_formulas.js` |
-| `docs/` | Release process, AI evaluation questions |
+| `docs/` | Data model (`data_model.md`), release process, AI evaluation questions |
 
 ### Develop
 
@@ -90,7 +90,7 @@ Dự phòng: tải `monyz-skill.zip` ở mục [Releases](https://github.com/get
 | `samples/` | Sổ mẫu hư cấu hoàn toàn (CSV) + script sinh và kiểm |
 | `scripts/` | `monyz.py` (đọc/ghi sổ từ Claude Code), `monyz_ref.py` (bản tham chiếu Python của công thức báo cáo), `gen_dev_loader.py` |
 | `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js`, `node tests/test_formulas.js` |
-| `docs/` | Quy trình phát hành, bộ câu hỏi thử AI |
+| `docs/` | Cấu trúc dữ liệu (`data_model.md`), quy trình phát hành, bộ câu hỏi thử AI |
 
 ### Phát triển
 

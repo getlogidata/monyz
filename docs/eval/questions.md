@@ -1,7 +1,7 @@
 # Bộ câu hỏi thử cho skill AI monyz
 
 Task T220 (P21, A3) · Phiên bản 1.0 · 2026-12-15
-Căn cứ: [spec mô hình dữ liệu](../spec/data_model.md) (gọi tắt "spec"), [plan MVP](../plan/monyz_mvp.md), [research](../research/261215_danh_gia_phuong_an_cong_cu_tai_chinh.md).
+Căn cứ: [cấu trúc dữ liệu](../data_model.md) (gọi tắt "spec").
 Dùng cho task T221 (chạy thử trên Claude.ai). Mẫu ghi kết quả: [results_template.md](results_template.md).
 
 Bộ câu hỏi này kiểm tra skill `monyz` (T219) khi chạy trên **Claude.ai / Claude app + connector Google Sheets**, tức kênh chính cho người không biết kỹ thuật (Q2).

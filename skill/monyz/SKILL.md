@@ -8,7 +8,7 @@ description: Sổ tài chính cá nhân/gia đình monyz trên Google Sheets. D�
 Mỗi file Google Sheets là **một sổ** (một người hoặc một hộ). Tên sổ nằm ở tab `Cài đặt` → khoá `Tên sổ`.
 Người dùng thường không biết kỹ thuật: nói tiếng Việt đời thường, tránh thuật ngữ, số tiền viết dạng `13.375.000 đ` hoặc `13,4 triệu`.
 
-Chuẩn dữ liệu: spec `docs/data_model.md` (v1.2) của repo monyz. Các file chi tiết của skill này:
+Chuẩn dữ liệu: [cấu trúc dữ liệu sổ monyz](https://github.com/getlogidata/monyz/blob/main/docs/data_model.md) (cấu trúc 2), nằm ngoài skill, không cần mở khi làm việc: các file dưới đây đã đủ. Các file chi tiết của skill này:
 
 | File | Đọc khi |
 |---|---|
