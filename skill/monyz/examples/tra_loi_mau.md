@@ -56,7 +56,7 @@ Số liệu nền dùng chung (tự tính theo [cong_thuc.md](../references/cong
 
 **Người dùng:** "Ok."
 
-**Claude (lượt 3):** thêm 2 dòng cuối tab Giao dịch qua connector:
+**Claude (lượt 3):** thêm 2 dòng vào dòng trống đầu tiên của tab Giao dịch qua connector:
 - ghép cột theo dòng tiêu đề;
 - `Tạo lúc` = thời điểm ghi;
 - đọc lại 2 dòng vừa ghi để kiểm.

@@ -1,6 +1,6 @@
 ---
 name: monyz
-description: Sổ tài chính cá nhân/gia đình monyz trên Google Sheets. Dùng khi người dùng muốn ghi giao dịch bằng lời ("hôm nay trả thẻ 3 triệu", "lương về 25tr", "mua 2 chỉ vàng", "căn hộ giờ khoảng 1,1 tỷ"), hỏi tình hình tài chính (còn bao nhiêu tiền, tài sản ròng, dư nợ, thu chi tháng, quỹ dự phòng đủ mấy tháng, tháp tài sản), lập kế hoạch 6 tháng theo Kế hoạch hũ, hỏi nợ nào trả trước (avalanche/snowball), hoặc nên phân bổ tiền đầu tư vào đâu theo tháp tài sản. Kênh chính là Claude app/Claude.ai với connector Google Sheets. Không dùng cho Lark Base, sổ sách kế toán doanh nghiệp hay dữ liệu bán hàng.
+description: Sổ tài chính cá nhân/gia đình monyz trên Google Sheets. Dùng khi người dùng muốn tạo sổ monyz mới ("tạo sổ monyz cho nhà mình", "lập sổ cho bố mẹ"), ghi giao dịch bằng lời ("hôm nay trả thẻ 3 triệu", "lương về 25tr", "mua 2 chỉ vàng", "căn hộ giờ khoảng 1,1 tỷ"), hỏi tình hình tài chính (còn bao nhiêu tiền, tài sản ròng, dư nợ, thu chi tháng, quỹ dự phòng đủ mấy tháng, tháp tài sản), lập kế hoạch 6 tháng theo Kế hoạch hũ, hỏi nợ nào trả trước (avalanche/snowball), hoặc nên phân bổ tiền đầu tư vào đâu theo tháp tài sản. Kênh chính là Claude app/Claude.ai với connector Google Sheets. Không dùng cho Lark Base, sổ sách kế toán doanh nghiệp hay dữ liệu bán hàng.
 ---
 
 # monyz: ghi sổ và tư vấn tài chính trên Google Sheets
@@ -14,6 +14,7 @@ Chuẩn dữ liệu: [cấu trúc dữ liệu sổ monyz](https://github.com/get
 
 | File | Đọc khi |
 |---|---|
+| [references/tao_so.md](references/tao_so.md) | Chưa biết sổ nào (tìm sổ trong bộ nhớ / Drive), "tạo sổ monyz", người mới chưa có sổ |
 | [references/schema.md](references/schema.md) | **Kiểm sổ đầu phiên** (§1.1): danh sách tab + cột bắt buộc, kiểu, mã GD |
 | [references/migrations.md](references/migrations.md) | Sổ cũ hơn skill (§1.1 bước 2): nâng cấp sổ; sổ mới hơn skill: câu báo cài lại |
 | [references/mapping_giao_dich.md](references/mapping_giao_dich.md) | Ghi giao dịch bằng lời: câu nói → dòng Giao dịch cho cả 17 loại |
@@ -54,7 +55,7 @@ Người mới, sổ trống: không hỏi dồn, bắt đầu từ thu nhập t
 
 ### Kênh chính: Claude app / Claude.ai + connector Google Sheets
 
-1. Hỏi người dùng link hoặc tên file nếu chưa rõ. Mở metadata file để lấy danh sách tab.
+1. Chưa rõ sổ nào: **tìm sổ** theo [tao_so.md §1](references/tao_so.md) (bộ nhớ → tìm trong Drive → xác minh tab Cài đặt), chỉ hỏi link khi không tìm được. Chưa có sổ thì tạo sổ mới theo [tao_so.md §2](references/tao_so.md). Có sổ rồi thì mở metadata file để lấy danh sách tab.
 2. Mỗi tab: **dòng 1 là tiêu đề, dữ liệu từ dòng 2, cột A là mã**. Luôn đọc dòng tiêu đề trước và **ghép cột theo tên tiêu đề**, không giả định thứ tự cột.
 3. Chỉ đọc tab cần cho câu hỏi:
 
@@ -108,7 +109,7 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 7. **Số tiền luôn dương.** Chiều tiền do Loại quyết định. "Âm 2 triệu", "lỗ" không ghi dấu âm.
 8. **Ngày:** "hôm nay/hôm qua/thứ 2" → ngày cụ thể. Khoản thuộc tháng khác (lương tháng 13, thưởng Tết nhận tháng 1) → điền Tháng tính.
 9. **Hiện bảng xem trước** (các cột có giá trị) và **chờ người dùng xác nhận** ("ok", "ghi đi") rồi mới ghi.
-10. **Ghi:** thêm dòng mới cuối tab Giao dịch theo [mapping_giao_dich.md §5](references/mapping_giao_dich.md#5-ghi-qua-connector-google-sheets):
+10. **Ghi:** thêm dòng mới vào dòng trống đầu tiên của tab Giao dịch (update values, không append) theo [mapping_giao_dich.md §5](references/mapping_giao_dich.md#5-ghi-qua-connector-google-sheets):
     - `Mã GD`: đọc lại cột Mã GD **ngay trước khi ghi**, lấy mã lớn nhất + 1, dạng `G` + 6 chữ số (`G000085` → `G000086`; nhiều dòng thì tăng dần);
     - `Nguồn nhập = AI`; `Tạo lúc` = thời điểm ghi (`YYYY-MM-DD HH:MM:SS`, giờ Việt Nam);
     - số gửi dạng số, ngày dạng `YYYY-MM-DD`, ô không dùng để trống, không ghi công thức.
@@ -132,7 +133,7 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 ## 4. Quy tắc an toàn (bắt buộc)
 
 1. **Không bịa số.** Thiếu dữ liệu thì nói thiếu và hỏi, hoặc nêu rõ giả định. Không tự đặt lãi suất, giá, thu nhập khi sổ không có.
-2. **Không xoá dòng, không sửa hàng loạt, không ghi đè vùng** khi chưa được người dùng xác nhận rõ ràng từng thay đổi. Mỗi lần ghi chỉ thêm (append) các dòng đã xác nhận. Tab còn trống thì ghi dòng đầu vào `A2` bằng update values, không append (xem `references/mapping_giao_dich.md`).
+2. **Không xoá dòng, không sửa hàng loạt, không ghi đè vùng** khi chưa được người dùng xác nhận rõ ràng từng thay đổi. Mỗi lần ghi chỉ thêm các dòng đã xác nhận, vào dòng trống đầu tiên (cột A trống) bằng update values; không dùng append (lý do ở [mapping_giao_dich.md §5](references/mapping_giao_dich.md#5-ghi-qua-connector-google-sheets)).
 3. **Không sửa tab Báo cáo** và các ô công thức. Không đổi tên tab/cột.
 4. Không ghi số âm (trừ Phần lãi của Bán tài sản). Kiểm `gốc + lãi = Số tiền` trước khi ghi.
 5. Giữ riêng tư: không chép dữ liệu sổ sang dịch vụ khác, không đưa tên/số thật vào ví dụ.

@@ -116,13 +116,19 @@ Ghi qua connector (API) thì `onEdit` của Apps Script **không chạy** và da
 | Ô không dùng | Chuỗi rỗng `""` |
 | Công thức | **Không ghi** công thức vào sổ |
 
-Chế độ nhập giá trị: `USER_ENTERED` (để ngày được hiểu là ngày). Thêm dòng vào ngay dưới dòng có dữ liệu cuối cùng (append), không ghi đè dòng có sẵn.
+Chế độ nhập giá trị: `USER_ENTERED` (để ngày được hiểu là ngày).
 
-**Tab còn trống (chỉ có dòng tiêu đề, thường là sổ mới):** KHÔNG dùng append cho lần ghi đầu. Append vào tab trống làm
-Sheets chèn dòng ngay dưới tiêu đề: dòng mới mang định dạng tiêu đề (nền tối, chữ đậm, ngày hiện thành số như `46375`) và
-mất dropdown. Thay vào đó ghi đè vùng trống bằng update values, bắt đầu từ `A2` (vd. `'Giao dịch'!A2:S3` cho 2 dòng).
-Đây là ngoại lệ duy nhất của quy tắc "không ghi đè vùng": chỉ áp khi đã đọc và thấy từ dòng 2 trở xuống trống hết. Từ
-lần ghi thứ hai (tab đã có dữ liệu) thì append như thường. Áp cho mọi tab (Giao dịch, Tài khoản, Tài sản, Khoản vay…).
+**Chỗ ghi: dòng trống đầu tiên, bằng update values (không dùng append).** Áp cho mọi tab (Giao dịch, Tài khoản, Hũ,
+Tài sản, Định giá, Khoản vay, Kế hoạch hũ…):
+
+1. Đọc cột A của tab (vd. `'Giao dịch'!A:A`). Dòng ghi đầu tiên = ngay dưới ô cột A **có giá trị** cuối cùng (tab chỉ có
+   tiêu đề thì là dòng 2).
+2. Ghi n dòng bằng lệnh update values vào đúng vùng đó, vd. `'Giao dịch'!A86:S87`. Các dòng này đang trống ở cột A nên
+   không đè dữ liệu nào (ô tích FALSE có sẵn ở dòng trống không tính là dữ liệu).
+
+Vì sao không append: (a) tab trống thì Sheets chèn dòng ngay dưới tiêu đề, dòng mới mang định dạng tiêu đề (nền tối, chữ
+đậm, ngày thành số `46375`) và mất danh sách chọn; (b) tab có cột ô tích (Tài khoản, Hũ, Khoản vay) sẵn FALSE tới dòng
+1000, append coi cả vùng là bảng và ghi xuống **dòng 1001**. Đã thử cả hai trên bản sao template 2026-12-19.
 
 **Sau khi ghi**
 
