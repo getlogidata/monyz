@@ -143,7 +143,7 @@ details>div p:last-child{margin-bottom:0}
 .foot .logo img{height:34px}
 .foot .tag{font-weight:var(--mz-font-weight-semibold);margin:var(--mz-s-3) 0}
 .foot ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:var(--mz-s-4);margin:var(--mz-s-3) 0}
-.foot .disc{opacity:.85;font-style:italic;max-width:640px;margin-top:var(--mz-s-4)}
+.foot .disc{opacity:.85;font-style:italic;margin-top:var(--mz-s-4)}
 
 /* Thẻ có link: bấm cả thẻ */
 .card{position:relative}
