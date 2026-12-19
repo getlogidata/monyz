@@ -54,7 +54,9 @@ bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho m�
 | 4 | 0.3.1-test | 2 (giả) | Chỉ để nghiệm thu T236 (thêm "Cột thử T236"). **Không dùng**; mã đã gỡ |
 | 5 | 0.4.0 | 1 | Báo cáo (T214) + Web App nhập nhanh (T216) + `_THU` trong dropdown Kế hoạch hũ |
 | 6, 7 | 0.4.0+ | 1 | Do `clasp deploy` tạo khi dựng Web App chung (T262). Không ghim cho template |
-| 8 | 0.5.0 | 1 | Web App nhập nhanh chung (`?id=`) + menu mở tab mới (T262). **Template gốc + Web App chung đang ở bản này** |
+| 8 | 0.5.0 | 1 | Web App nhập nhanh chung (`?id=`) + menu mở tab mới (T262). Bản cuối còn nhập nhanh |
+| 9 | 0.6.0 | 2 | Dashboard HTML (T310), bỏ nhập nhanh (T292), tab Kiểm tra + số chính Dashboard bằng công thức (T290/T291), `schema_version` ở Cài đặt (T293) |
+| 10 | 0.6.1 | 2 | Sắp xếp tab theo mức hay dùng; sửa `#ERROR!` công thức ở sổ vi_VN (`setFormulasEn_`). **Template gốc + Web App chung đang ở bản này** |
 
 Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
 
