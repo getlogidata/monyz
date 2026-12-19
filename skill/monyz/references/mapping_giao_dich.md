@@ -22,7 +22,7 @@ Quy ước trong bảng ví dụ:
 | Ghi nhận mất vốn | — | — | Mã tài sản | mất trắng, công ty giải thể, coi như mất |
 | Góp vốn chủ | — hoặc TK ngoài hũ Đầu tư | TK hũ Đầu tư (tuỳ chọn) | Hũ = Đầu tư | bơm thêm vốn vào quỹ đầu tư (ngoài phân bổ tháng) |
 | Chi phí đầu tư | TK | — | Mã tài sản | phí giao dịch, thuế bán, phí quản lý |
-| Đi vay | — (nội bộ: TK hũ cho vay) | TK | Mã khoản vay | vay ngân hàng, vay người nhà, quẹt thẻ tín dụng |
+| Đi vay | — (nội bộ: TK hũ cho vay) | TK (trống nếu tiền vay không vào TK nào, vd. dư nợ đầu kì) | Mã khoản vay | vay ngân hàng, vay người nhà, quẹt thẻ tín dụng |
 | Trả nợ | TK | — | Mã khoản vay, Phần gốc, Phần lãi | trả nợ, trả góp, trả thẻ |
 | Cho vay | TK | — | Mã khoản vay | cho ai mượn tiền |
 | Thu nợ | — | TK | Mã khoản vay, Phần gốc, Phần lãi | được trả nợ, thu lại tiền cho mượn |

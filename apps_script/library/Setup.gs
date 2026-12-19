@@ -668,7 +668,7 @@ var MONYZ_TXN_REQUIRED = {
   income: ['to_account', 'category'], allocate: ['from_account', 'jar_id'], expense: ['from_account', 'jar_id', 'category'],
   transfer: ['from_account', 'to_account'], buy: ['asset_id'], sell: ['to_account', 'asset_id', 'principal', 'interest'],
   yield: ['to_account', 'asset_id'], write_off: ['asset_id'], capital_in: ['jar_id'], invest_fee: ['from_account', 'asset_id'],
-  borrow: ['to_account', 'loan_id'], repay: ['loan_id'], lend: ['loan_id'], collect: ['to_account', 'loan_id'],
+  borrow: ['loan_id'], repay: ['loan_id'], lend: ['loan_id'], collect: ['to_account', 'loan_id'],
   hold_in: ['to_account'], hold_out: ['from_account'], adjust: ['note']
 };
 

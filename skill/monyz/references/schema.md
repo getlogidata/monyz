@@ -189,7 +189,7 @@ Hũ mặc định của sổ mới: `THIET_YEU` Thiết yếu, `CON_CAI` Con cá
 | Ghi nhận mất vốn | Mã tài sản |
 | Góp vốn chủ | Hũ |
 | Chi phí đầu tư | Từ TK, Mã tài sản |
-| Đi vay | Đến TK, Mã khoản vay |
+| Đi vay | Mã khoản vay |
 | Trả nợ | Mã khoản vay |
 | Cho vay | Mã khoản vay |
 | Thu nợ | Đến TK, Mã khoản vay |

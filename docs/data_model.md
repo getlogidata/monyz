@@ -284,7 +284,7 @@ Ký hiệu: `TK` = tài khoản của sổ; `—` = để trống, nghĩa là b�
 | Ghi nhận mất vốn | `write_off` | — | — | Mã tài sản | Số tiền = phần vốn mất. Vốn còn lại giảm; lãi/lỗ thực hiện = −Số tiền |
 | Góp vốn chủ | `capital_in` | — hoặc TK ngoài hũ Đầu tư | TK gắn hũ Đầu tư (tuỳ chọn) | Hũ (= Đầu tư) | Vốn chủ bơm thêm vào quỹ đầu tư ngoài phân bổ hằng tháng. Cộng vào **Vốn gốc** (§6.4) |
 | Chi phí đầu tư | `invest_fee` | TK | — | Từ TK, Mã tài sản | Phí, thuế, chi phí vận hành |
-| Đi vay | `borrow` | — | TK | Đến TK, Mã khoản vay | Dư nợ gốc tăng. Vay nội bộ: Từ TK = TK của hũ cho vay |
+| Đi vay | `borrow` | — | TK (tuỳ chọn) | Mã khoản vay | Dư nợ gốc tăng. Vay nội bộ: Từ TK = TK của hũ cho vay. Để trống Đến TK khi tiền vay không vào tài khoản nào của sổ (vd. dư nợ đầu kì, vay trả thẳng cho bên bán) |
 | Trả nợ | `repay` | TK | — | Mã khoản vay | Dư nợ gốc giảm theo Phần gốc; Phần lãi là chi phí lãi |
 | Cho vay | `lend` | TK | — | Mã khoản vay | Khoản phải thu tăng |
 | Thu nợ | `collect` | — | TK | Đến TK, Mã khoản vay | Phải thu giảm; Phần lãi là thu nhập lãi |
@@ -293,7 +293,7 @@ Ký hiệu: `TK` = tài khoản của sổ; `—` = để trống, nghĩa là b�
 | Điều chỉnh | `adjust` | TK hoặc — | — hoặc TK | Ghi chú | Số dư đầu kì, sửa lệch so với thực tế |
 
 "Bắt buộc thêm" là danh sách `MONYZ_TXN_REQUIRED` (Setup.gs), cũng là quy tắc của tab Kiểm tra. Mua, Trả nợ, Cho vay không
-bắt buộc Từ TK: để trống khi tài khoản nguồn không theo dõi số dư; khi đó giao dịch chỉ tác động tài sản hoặc khoản vay.
+bắt buộc Từ TK, Đi vay không bắt buộc Đến TK: để trống khi tài khoản nguồn không theo dõi số dư; khi đó giao dịch chỉ tác động tài sản hoặc khoản vay.
 
 ## 5. Công thức nền
 

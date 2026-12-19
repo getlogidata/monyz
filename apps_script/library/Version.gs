@@ -5,7 +5,7 @@
  */
 
 /** Phiên bản mã thư viện (semver). Tăng khi tạo version mới bằng `clasp version`. */
-var MONYZ_VERSION = '0.6.1';
+var MONYZ_VERSION = '0.6.2';
 
 /**
  * Phiên bản cấu trúc dữ liệu mà thư viện này hiểu (spec data_model.md v1.2).
