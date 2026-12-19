@@ -242,7 +242,8 @@ function dbFormulas_(ref) {
   st.rows.forEach(function (r) { if (r[1] === 'emergency_months_target') tgLabel = r[0]; });
   var tg = 'IFERROR(VALUE(VLOOKUP("' + tgLabel + '",\'' + st.name + '\'!A:B,2,FALSE)),6)';
   var q = function (t) { return '"' + t.replace(/"/g, '""') + '"'; };
-  f.U14 = '=LET(n,COUNT(' + T.date + '),e,N(G6),tg,' + tg + ',IF(n=0,"chao",IF(e>0,"nghi",' +
+  // Tên biến LET không phân biệt hoa thường: đừng đặt trùng tên hàm (vd. n che mất N()).
+  f.U14 = '=LET(cnt,COUNT(' + T.date + '),err,N(G6),tg,' + tg + ',IF(cnt=0,"chao",IF(err>0,"nghi",' +
     'IF(OR(AND(ISNUMBER(A6),A6<0),AND(ISNUMBER(F6),F6<tg)),"nhac","vui"))))';
   f.H1 = '=IMAGE(' + q(MONYZ_ASSET_BASE + 'monyz-') + '&U14&".png",1)';
   f.A3 = '=LET(tg,' + tg + ',SWITCH(U14,"chao",' + q(mascotLine_('chao')) + ',' +

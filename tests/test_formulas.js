@@ -52,6 +52,15 @@ for (const p of ctx.MONYZ_POSES) assert.ok(db.U14.includes('"' + p + '"'), 'U14 
 assert.ok(db.U14.indexOf('"chao"') < db.U14.indexOf('"nghi"') && db.U14.indexOf('"nghi"') < db.U14.indexOf('"nhac"'));
 assert.ok(db.H1.startsWith('=IMAGE("' + ctx.MONYZ_ASSET_BASE) && db.H1.includes('&U14&'));
 assert.ok(db.A3.includes('Kiểm tra') && !/undefined|null/.test(db.U14 + db.A3)); n += 4;
+// Biến LET trùng tên hàm (không phân biệt hoa thường) làm Sheets báo "Invalid call to non-function"
+for (const [cell, f] of Object.entries(db)) {
+  const used = new Set((f.match(/\b[A-Z][A-Z0-9_.]*(?=\()/g) || []).map(x => x.toUpperCase()));
+  for (const m of f.matchAll(/LET\(([^()]*)/g)) {
+    const names = m[1].split(',').filter((_, i) => i % 2 === 0).map(x => x.trim().toUpperCase());
+    for (const nm of names) assert.ok(!used.has(nm), `Dashboard!${cell}: biến LET ${nm} trùng tên hàm`);
+  }
+  n++;
+}
 // SUMIFS/COUNTIFS không trải mảng trong ARRAYFORMULA: chỉ được dùng bên trong LAMBDA (theo từng mã)
 for (const [cell, f] of Object.entries(db)) {
   if (!/^=ARRAYFORMULA/.test(f) || !/(SUMIFS|COUNTIFS)\(/.test(f)) continue;
