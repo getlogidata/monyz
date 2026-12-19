@@ -23,6 +23,8 @@
   .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 12px;
     font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
   .btn:disabled { opacity: .5; }
+  header .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn.done { background: var(--pri-soft); border-color: var(--pri); color: var(--pri); }
   .months { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
   .months::-webkit-scrollbar { display: none; }
   .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font: inherit;
@@ -85,7 +87,10 @@
   <header>
     <div class="who"><div class="mz" id="mz" aria-hidden="true"></div>
       <div><h1 id="book">monyz</h1><div class="sub" id="sub"></div><div class="say" id="say"></div></div></div>
-    <button class="btn" id="reload" type="button">Tải lại</button>
+    <div class="acts">
+      <button class="btn" id="copylink" type="button" style="display:none" title="Chép link trang này để lưu lại hoặc mở trên điện thoại">Chép link</button>
+      <button class="btn" id="reload" type="button">Tải lại</button>
+    </div>
   </header>
   <div id="msg"></div>
   <div id="main" style="display:none">
@@ -315,6 +320,34 @@ function fail(msg) {
   $('main').style.display = D ? '' : 'none';
   $('msg').innerHTML = '<div class="note err">' + esc(msg) + '</div>';
 }
+
+// Chép link Web App (?id=<sổ>) để lưu lại. Hộp thoại Sheets là iframe có thể chặn navigator.clipboard,
+// nên dự phòng bằng execCommand('copy'); cả hai đều hỏng thì bật ô link để người dùng tự chép.
+if (PHONE_URL) $('copylink').style.display = '';
+function copyFallback(text) {
+  var t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '-1000px';
+  document.body.appendChild(t); t.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(t);
+  return ok;
+}
+$('copylink').onclick = function () {
+  var b = $('copylink');
+  function done(ok) {
+    if (!ok) {
+      $('phone').style.display = ''; $('phoneurl').value = PHONE_URL; $('phoneurl').focus(); $('phoneurl').select();
+      b.textContent = 'Chép tay ở cuối trang';
+    } else {
+      b.textContent = 'Đã chép ✓'; b.classList.add('done');
+    }
+    setTimeout(function () { b.textContent = 'Chép link'; b.classList.remove('done'); }, 2200);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(PHONE_URL).then(function () { done(true); }, function () { done(copyFallback(PHONE_URL)); });
+  } else done(copyFallback(PHONE_URL));
+};
 
 $('reload').onclick = function () {
   var b = $('reload');
