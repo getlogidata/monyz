@@ -4,8 +4,12 @@ Hai thứ phát hành độc lập: **skill AI** (`skill/monyz/`, mục ngay dư
 
 ## Phát hành skill
 
-Người dùng cài skill bằng link cố định `https://github.com/getlogidata/monyz/tree/main/skill/monyz` (luôn là bản trên
-`main`), hoặc tải `monyz-skill.zip` ở trang Releases. Skill đã cài là bản chụp lúc cài: muốn bản mới, người dùng cài lại.
+Người dùng cài bằng link cố định `https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip`
+(luôn là Release mới nhất), dán vào ô tải lên plugin của Claude hoặc ChatGPT. Gói là dạng plugin
+(`.claude-plugin/plugin.json` + `skills/monyz/**`), một file cho cả hai nền tảng. Skill đã cài là bản chụp lúc cài: muốn
+bản mới, người dùng tải lên lại và chọn Thay thế. **Release mới nhất chính là bản người dùng cài**, nên chỉ phát hành khi
+skill đã ổn. Phát hành bằng cách đẩy tag (workflow `release` tự tạo Release); `gh release create` tay cũng đẩy tag và
+kích hoạt workflow, workflow chỉ thay file zip.
 
 1. Sửa `skill/monyz/`. Chỉ đặt file `.md` / `.json`; link giữa các file là đường dẫn tương đối **trong** thư mục skill
    (skill cài lẻ không thấy phần còn lại của repo; tài liệu ngoài skill thì dùng link `https://github.com/...`).

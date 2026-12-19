@@ -21,14 +21,20 @@ What it tracks: income and big expenses by **jar** (budget envelopes), bank acco
 
 ### Install the skill
 
-1. In Claude (web, desktop or mobile), turn on **Settings → Capabilities → Code execution and file creation**, and connect **Google Drive** / **Google Sheets**.
-2. Open a new chat and paste:
-   ```
-   Install this skill: https://github.com/getlogidata/monyz/tree/main/skill/monyz
-   ```
-3. *(Coming soon)* Say *"create a monyz book for my family"*. The assistant copies the template into your Drive and sets it up. Until the public template is released, give the assistant the link of an existing monyz sheet.
+Install once on the web or desktop app; it then works on the mobile app too (the mobile app has no upload).
 
-Fallback: download `monyz-skill.zip` from [Releases](https://github.com/getlogidata/monyz/releases) and upload it under **Customize → Skills**.
+**Claude** (Free works):
+1. Connect **Google Drive** and **Google Sheets** (Settings → Connectors). *Code execution and file creation* must be on (default).
+2. Sidebar **Plugins** → **Add** → **Upload plugin** → paste this link in the file box (no need to download):
+   ```
+   https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip
+   ```
+   → **Upload**.
+3. Open a new chat and say *"create a monyz book for my family"*. The assistant copies the public template into your Drive and sets it up. Already have a book? Just say *"spent 45k on breakfast"*: the skill finds it in your Drive.
+
+**ChatGPT** (needs a paid plan: the Free plan cannot use Google Drive/Sheets): Plugins → Add → **Upload plugin archive** → the same `monyz-skill.zip`, then connect Google Drive.
+
+Pasting the GitHub link into the chat ("install this skill: …") does not work on Claude Free. To update, upload the same link again and choose **Replace**.
 
 The skill's language is Vietnamese (Vietnamese money formats, banks and habits); it answers in the language you use.
 
@@ -73,14 +79,20 @@ Sổ theo dõi: thu và các khoản chi lớn theo **hũ**, tài khoản ngân 
 
 ### Cài skill
 
-1. Trong Claude (web, máy tính hoặc điện thoại): bật **Settings → Capabilities → Code execution and file creation**, kết nối **Google Drive** / **Google Sheets**.
-2. Mở chat mới, dán:
-   ```
-   Cài skill này: https://github.com/getlogidata/monyz/tree/main/skill/monyz
-   ```
-3. *(Sắp có)* Nói *"tạo sổ monyz cho nhà mình"*. AI sao chép template vào Drive của bạn và cài đặt sổ. Trong lúc chờ template công khai, đưa AI link một sổ monyz có sẵn.
+Cài một lần trên web hoặc ứng dụng máy tính; xong dùng được cả trên app điện thoại (app điện thoại không có chỗ tải lên).
 
-Dự phòng: tải `monyz-skill.zip` ở mục [Releases](https://github.com/getlogidata/monyz/releases), rồi tải lên ở **Customize → Skills**.
+**Claude** (gói Free dùng được):
+1. Kết nối **Google Drive** và **Google Sheets** (Settings → Connectors). *Code execution and file creation* cần bật (mặc định đã bật).
+2. Thanh bên **Plugin** → **Thêm** → **Tải lên plugin** → dán link này vào ô tệp (không cần tải về máy):
+   ```
+   https://github.com/getlogidata/monyz/releases/latest/download/monyz-skill.zip
+   ```
+   → **Tải lên**.
+3. Mở chat mới, nói *"tạo sổ monyz cho nhà mình"*. AI sao chép template công khai vào Drive của bạn và cài đặt sổ. Đã có sổ thì cứ nói *"ghi chi 45k ăn sáng"*: skill tự tìm sổ trong Drive.
+
+**ChatGPT** (cần gói trả phí: gói Free không dùng được Google Drive/Sheets): Plugin → Thêm → **Tải lên tệp nén plugin** → cùng file `monyz-skill.zip`, rồi kết nối Google Drive.
+
+Dán link GitHub vào chat ("cài skill này: …") không cài được trên Claude Free. Cập nhật bản mới: tải lên lại đúng link đó, chọn **Thay thế**.
 
 ### Cấu trúc thư mục
 

@@ -1,4 +1,8 @@
-"""Đóng gói skill monyz thành dist/monyz-skill.zip (thư mục monyz/ ở gốc zip) để tải lên Customize → Skills.
+"""Đóng gói skill monyz thành dist/monyz-skill.zip dạng plugin: .claude-plugin/plugin.json + skills/monyz/**.
+
+Một gói cài được ở cả Claude (Plugin → Thêm → Tải lên plugin) và ChatGPT (Plugin → Thêm → Tải lên tệp nén plugin),
+đã thử 2026-12-19 (T287). Gói cũ để monyz/SKILL.md ở gốc thì ChatGPT từ chối. version của plugin.json lấy từ
+skill_version trong SKILL.md.
 
     python scripts/build_skill_zip.py            # → dist/monyz-skill.zip
     python scripts/build_skill_zip.py --out x.zip
@@ -9,6 +13,7 @@ name/description và mọi link tương đối trong skill trỏ tới file có 
 """
 
 import argparse
+import json
 import re
 import sys
 import zipfile
@@ -61,14 +66,33 @@ def build(out: Path) -> list[str]:
     out.parent.mkdir(parents=True, exist_ok=True)
     names = []
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in files:
-            name = "monyz/" + f.relative_to(SKILL_DIR).as_posix()
+        def add(name: str, data: bytes) -> None:
             info = zipfile.ZipInfo(name, FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, f.read_bytes())
+            z.writestr(info, data)
             names.append(name)
+
+        add(".claude-plugin/plugin.json", json.dumps(manifest(), ensure_ascii=False, indent=2).encode("utf-8"))
+        for f in files:
+            add("skills/monyz/" + f.relative_to(SKILL_DIR).as_posix(), f.read_bytes())
     return names
+
+
+def manifest() -> dict:
+    text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    m = re.search(r"^skill_version:\s*([0-9][0-9A-Za-z.\-]*)", text, re.M)
+    if not m:
+        raise SystemExit("Lỗi: SKILL.md thiếu skill_version")
+    return {
+        "name": "monyz",
+        "version": m.group(1),
+        "description": "Sổ tài chính cá nhân/gia đình monyz trên Google Sheets: ghi giao dịch bằng lời, "
+                       "xem tài sản ròng, dư nợ, kế hoạch hũ.",
+        "author": {"name": "Logidata"},
+        "homepage": "https://github.com/getlogidata/monyz",
+        "license": "MIT",
+    }
 
 
 def main() -> int:
