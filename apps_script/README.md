@@ -60,7 +60,8 @@ bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho m�
 | 9 | 0.6.0 | 2 | Dashboard HTML (T310), bỏ nhập nhanh (T292), tab Kiểm tra + số chính Dashboard bằng công thức (T290/T291), `schema_version` ở Cài đặt (T293) |
 | 10 | 0.6.1 | 2 | Sắp xếp tab theo mức hay dùng; sửa `#ERROR!` công thức ở sổ vi_VN (`setFormulasEn_`). |
 | 11 | 0.6.2 | 2 | Đi vay không bắt buộc Đến TK (dư nợ đầu kì, vay trả thẳng bên bán) |
-| 12 | 0.6.3 | 2 | Dashboard: khung 12 tháng kết thúc ở tháng cuối có số liệu (sổ ngừng ghi vẫn xem được). **Template gốc + Web App chung đang ở bản này** |
+| 12 | 0.6.3 | 2 | Dashboard: khung 12 tháng kết thúc ở tháng cuối có số liệu (sổ ngừng ghi vẫn xem được) |
+| 13 | 0.6.4 | 2 | Công thức Dashboard + Kiểm tra không bị dời khi AI append vào tab trống (`colRange_`, T330). **Template gốc + Web App chung đang ở bản này** |
 
 Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
 
