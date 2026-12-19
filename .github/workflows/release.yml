@@ -45,6 +45,12 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+        # Release đã có (tạo tay bằng gh release create, lệnh đó cũng đẩy tag nên kích hoạt workflow này):
+        # chỉ thay file zip bằng bản CI build, giữ nguyên ghi chú.
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/monyz-skill.zip \
-            --title "monyz $GITHUB_REF_NAME" --generate-notes --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/monyz-skill.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/monyz-skill.zip \
+              --title "monyz $GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
