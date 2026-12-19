@@ -132,6 +132,7 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
   chart(Charts.ChartType.LINE, rGrowth, c2, 1, 'Vốn gốc, vốn chủ và giá trị danh mục đầu tư', { colors: ['#999999', MONYZ_COLORS.teal600, '#3d85c6'] });
   chart(Charts.ChartType.PIE, rType, c2, 4, 'Phân bổ theo loại tài sản', { pieHole: 0.4 });
 
+  sh.getRange(15, DB_HELP_COL + 1).setValue(r.alerts.length); // nhân vật ở H1 đổi sang tư thế nhắc khi có cảnh báo
   sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
   if (isNew) { ss.setActiveSheet(sh); ss.moveActiveSheet(1); }
 }
@@ -243,15 +244,16 @@ function dbFormulas_(ref) {
   var tg = 'IFERROR(VALUE(VLOOKUP("' + tgLabel + '",\'' + st.name + '\'!A:B,2,FALSE)),6)';
   var q = function (t) { return '"' + t.replace(/"/g, '""') + '"'; };
   // Tên biến LET không phân biệt hoa thường: đừng đặt trùng tên hàm (vd. n che mất N()).
+  // U15 = số cảnh báo của lần Cập nhật báo cáo gần nhất (dbWrite_ ghi; công thức không tự tính được cảnh báo).
   f.U14 = '=LET(cnt,COUNT(' + T.date + '),err,N(G6),tg,' + tg + ',IF(cnt=0,"chao",IF(err>0,"nghi",' +
-    'IF(OR(AND(ISNUMBER(A6),A6<0),AND(ISNUMBER(F6),F6<tg)),"nhac","vui"))))';
+    'IF(OR(N(U15)>0,AND(ISNUMBER(A6),A6<0),AND(ISNUMBER(F6),F6<tg)),"nhac","vui"))))';
   // Ảnh: chọn trong 4 ảnh-trong-ô U16:U19 (lưu sẵn trong sổ). Không dùng =IMAGE(url): Google sẽ hiện thanh cảnh báo
   // "formulas are trying to send and receive data from external parties" trên mọi bản sao.
   f.H1 = '=INDEX(U16:U19,MATCH(U14,T16:T19,0))';
   f.A3 = '=LET(tg,' + tg + ',SWITCH(U14,"chao",' + q(mascotLine_('chao')) + ',' +
     '"nghi","Có "&G6&" dòng mình chưa hiểu, xem ở tab ' + MONYZ_CHECK_TAB + ' nha. Mình hơi kỹ chuyện số, bạn thông cảm.",' +
-    '"nhac",IF(AND(ISNUMBER(A6),A6<0),"Tài sản ròng đang âm. Mình cùng xem khoản nào nên trả trước nhé.",' +
-    '"Quỹ dự phòng mới đủ "&TEXT(F6,"0.0")&" trên "&tg&" tháng chi tiêu mục tiêu. Mình cùng tính cách bù dần nhé."),' +
+    '"nhac",IF(N(U15)>0,"Có "&U15&" điều cần để ý, xem ở tab ' + RP_TABS.alerts + ' nhé.",IF(AND(ISNUMBER(A6),A6<0),"Tài sản ròng đang âm. Mình cùng xem khoản nào nên trả trước nhé.",' +
+    '"Quỹ dự phòng mới đủ "&TEXT(F6,"0.0")&" trên "&tg&" tháng chi tiêu mục tiêu. Mình cùng tính cách bù dần nhé.")),' +
     q(mascotLine_('vui')) + '))';
 
   // Bảng hiển thị (dòng 10..23)
@@ -301,6 +303,8 @@ function dbEnsureFormulaZone_(ss) {
   sh.getRange('A3').setFontColor(MONYZ_COLORS.teal800).setFontWeight('bold').setWrap(false);
   sh.getRange(14, DB_HELP_COL).setValue('Tư thế monyz').setFontColor('#999999');
   sh.getRange(14, DB_HELP_COL + 1).setFontColor('#999999');
+  sh.getRange(15, DB_HELP_COL).setValue('Cảnh báo (lần Cập nhật báo cáo gần nhất)').setFontColor('#999999');
+  sh.getRange(15, DB_HELP_COL + 1).setFontColor('#999999');
   sh.getRange(16, DB_HELP_COL, MONYZ_POSES.length, 1).setValues(MONYZ_POSES.map(function (p) { return [p]; })).setFontColor('#999999');
   MONYZ_POSES.forEach(function (p, i) {
     sh.getRange(16 + i, DB_HELP_COL + 1).setValue(SpreadsheetApp.newCellImage()
