@@ -375,8 +375,13 @@ function setupFromMenu() {
   if (r.addedColumns.length) lines.push('Đã thêm cột: ' + r.addedColumns.join(', '));
   if (r.seeded.length) lines.push('Đã điền mặc định: ' + r.seeded.join(', '));
   lines.push('Đã áp lại định dạng, dropdown và khoá dòng tiêu đề.');
-  lines.push('\nViệc tiếp: điền Tên sổ và Thành viên ở tab Cài đặt, rồi khai Tài khoản và Hũ.');
-  SpreadsheetApp.getUi().alert('monyz: cài đặt xong', lines.join('\n'), SpreadsheetApp.getUi().ButtonSet.OK);
+  var fresh = r.created.length > 0;
+  showMascotDialog_({
+    pose: fresh ? 'chao' : 'vui', title: 'monyz: cài đặt xong',
+    say: fresh ? 'Chào bạn, mình là monyz. Sổ đã sẵn sàng rồi nha.' : 'Sổ đã gọn gàng, đúng cấu trúc rồi nha.',
+    lines: lines.concat(['Việc tiếp: điền Tên sổ ở tab Cài đặt, rồi khai Tài khoản và Hũ (hoặc nhờ Claude làm giúp).']),
+    tips: fresh ? ['lập kế hoạch hũ cho mình', 'lương về 25tr', 'trả thẻ 3 triệu'] : []
+  });
 }
 
 function isMonyzTab_(name) {

@@ -287,7 +287,8 @@ function rpBuildAlerts_(r, issues) {
 function refreshReports(ss, date) {
   ss = ss || SpreadsheetApp.getActiveSpreadsheet();
   var t0 = Date.now();
-  var r = computeReports(rpReadBook_(ss), date || new Date());
+  var raw = rpReadBook_(ss);
+  var r = computeReports(raw, date || new Date());
   var tz = ss.getSpreadsheetTimeZone();
   var sub = 'Ngày báo cáo ' + Utilities.formatDate(rpDayToDate_(r.day), tz, 'dd/MM/yyyy') + ' · cập nhật lúc ' +
     Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm') + ' · tính lại: menu monyz → Cập nhật báo cáo. Số tự tính, sửa tay sẽ bị ghi đè.';
@@ -313,7 +314,8 @@ function refreshReports(ss, date) {
   rpWriteAssetStatus_(ss, r.status);
   orderTabs_(ss); // tab BC mới tạo nằm cuối: đưa về đúng chỗ (Setup.gs, MONYZ_TAB_ORDER)
   return { day: r.day, seconds: Math.round((Date.now() - t0) / 100) / 10, alerts: r.alerts.length + issues.length,
-    net_worth: Math.round(r.totals.net_worth), holdings: r.holdings.length };
+    net_worth: Math.round(r.totals.net_worth), holdings: r.holdings.length,
+    errors: issues.length, warnings: r.alerts.length, tx_count: (raw.transactions || []).length };
 }
 
 /** Ghi cột Trạng thái (tự tính) của tab Tài sản. */
@@ -334,8 +336,16 @@ function refreshReportsFromMenu() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.toast('Đang tính lại báo cáo...', 'monyz', 30);
   var s = refreshReports(ss);
-  ss.toast('Xong trong ' + s.seconds + ' giây. Tài sản ròng ' + s.net_worth.toLocaleString('vi-VN') + ', ' + s.alerts + ' cảnh báo.', 'monyz', 10);
   ss.setActiveSheet(ss.getSheetByName(DB_TAB));
+  var pose = mascotPose_({ txCount: s.tx_count, errors: s.errors, alerts: s.warnings });
+  var lines = ['Tài sản ròng: ' + s.net_worth.toLocaleString('vi-VN') + ' đ'];
+  if (s.warnings) lines.push(s.warnings + ' cảnh báo (đáo hạn, vượt hũ, dự phòng...) ở tab ' + RP_TABS.alerts);
+  if (s.errors) lines.push(s.errors + ' dòng dữ liệu cần sửa ở tab ' + MONYZ_CHECK_TAB);
+  lines.push('Tính xong trong ' + s.seconds + ' giây.');
+  if (!showMascotDialog_({ pose: pose, title: 'monyz: báo cáo đã cập nhật', lines: lines,
+    errors: s.errors, alerts: s.warnings })) {
+    ss.toast('Xong trong ' + s.seconds + ' giây. Tài sản ròng ' + s.net_worth.toLocaleString('vi-VN') + ', ' + s.alerts + ' cảnh báo.', 'monyz', 10);
+  }
 }
 
 // ---------------------------------------------------------------------------

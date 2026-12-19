@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+         color: <?= c.ink ?>; background: <?= c.cream ?>; font-size: 14px; line-height: 1.5; }
+  .wrap { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px 8px; }
+  .mz { flex: 0 0 112px; }
+  .mz svg { width: 112px; height: auto; display: block; }
+  .bubble { flex: 1; background: #fff; border: 1px solid <?= c.line ?>; border-radius: 14px; padding: 12px 14px;
+            position: relative; }
+  .bubble:before { content: ''; position: absolute; left: -8px; top: 26px; width: 14px; height: 14px; background: #fff;
+                   border-left: 1px solid <?= c.line ?>; border-bottom: 1px solid <?= c.line ?>; transform: rotate(45deg); }
+  .say { font-weight: 700; color: <?= c.teal800 ?>; font-size: 15px; margin: 0 0 6px; }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .tips { margin-top: 10px; }
+  .tips b { display: block; color: <?= c.muted ?>; font-weight: 600; font-size: 12px; }
+  .tip { display: inline-block; background: <?= c.teal100 ?>; color: <?= c.teal800 ?>; border-radius: 999px;
+         padding: 3px 10px; margin: 4px 4px 0 0; font-size: 13px; }
+  .foot { display: flex; justify-content: flex-end; padding: 8px 20px 16px; }
+  button { background: <?= c.teal600 ?>; color: #fff; border: 0; border-radius: 999px; padding: 8px 22px;
+           font: inherit; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mz"><?!= svg ?></div>
+    <div class="bubble">
+      <p class="say"><?= say ?></p>
+      <? if (lines.length) { ?><ul><? for (var i = 0; i < lines.length; i++) { ?><li><?= lines[i] ?></li><? } ?></ul><? } ?>
+      <? if (tips.length) { ?><div class="tips"><b>Thử nói với Claude:</b><? for (var j = 0; j < tips.length; j++) { ?><span class="tip">"<?= tips[j] ?>"</span><? } ?></div><? } ?>
+    </div>
+  </div>
+  <div class="foot"><button onclick="google.script.host.close()">Ok</button></div>
+</body>
+</html>

@@ -46,3 +46,21 @@ function mascotLine_(pose, s) {
     default: return 'Đâu vào đấy rồi nha. Chia trước cho yên, tiêu sau cho vui.';
   }
 }
+
+/**
+ * Hộp thoại có nhân vật (thay alert/toast ở các khoảnh khắc chính). o = { pose, title, say, lines[], tips[], height }.
+ * Không có giao diện (chạy từ trigger, script) thì bỏ qua, trả false.
+ */
+function showMascotDialog_(o) {
+  var ui;
+  try { ui = SpreadsheetApp.getUi(); } catch (e) { return false; }
+  var t = HtmlService.createTemplateFromFile('MascotDialog');
+  t.c = MONYZ_COLORS;
+  t.svg = mascotSvg_(o.pose);
+  t.say = o.say || mascotLine_(o.pose, o);
+  t.lines = o.lines || [];
+  t.tips = o.tips || [];
+  var h = o.height || (190 + 22 * t.lines.length + (t.tips.length ? 60 : 0));
+  ui.showModalDialog(t.evaluate().setWidth(520).setHeight(h), o.title || 'monyz');
+  return true;
+}
