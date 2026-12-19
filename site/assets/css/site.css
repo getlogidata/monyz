@@ -149,3 +149,6 @@ details>div p:last-child{margin-bottom:0}
 .card:has(h3 a:focus-visible){outline:3px solid var(--mz-c-gold-600);outline-offset:2px}
 .msg ul{margin:6px 0;padding-left:1.1em}
 .msg .table-wrap{margin:6px 0}
+
+.belief{font-size:var(--mz-fs-lg);font-weight:var(--mz-font-weight-semibold);color:var(--mz-c-teal-800);border-left:4px solid var(--mz-c-gold-400);padding-left:var(--mz-s-4);margin:var(--mz-s-5) 0}
+.belief b{font-weight:var(--mz-font-weight-bold)}
