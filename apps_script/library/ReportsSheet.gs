@@ -16,7 +16,7 @@ var RP_TABS = {
 var RP_NEW_VALUE_HEADER = 'Giá trị mới';
 var RP_VAL_NOTE = 'nhập ở BC Danh mục';
 var RP_FMT = { vnd: '#,##0;-#,##0', pct: '0.0%;-0.0%', ratio: '0.00', date: 'dd/mm/yyyy', month: 'mm/yyyy', num: '#,##0.####', text: '@' };
-var RP_TAB_COLOR = '#674ea7';
+var RP_TAB_COLOR = '#1F9E89'; // teal-500 (tokens thương hiệu)
 
 // ---------------------------------------------------------------------------
 // Đọc sổ
@@ -62,7 +62,8 @@ function rpCell_(v, type) {
 function rpWriteTab_(ss, name, title, subtitle, blocks, opts) {
   opts = opts || {};
   var sh = ss.getSheetByName(name);
-  if (!sh) { sh = ss.insertSheet(name, ss.getSheets().length); sh.setTabColor(RP_TAB_COLOR); }
+  if (!sh) sh = ss.insertSheet(name, ss.getSheets().length);
+  sh.setTabColor(RP_TAB_COLOR);
   sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
   sh.clear();
   sh.setFrozenRows(0);
@@ -334,7 +335,7 @@ function rpWriteAssetStatus_(ss, status) {
 
 function refreshReportsFromMenu() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  ss.toast('Đang tính lại báo cáo...', 'monyz', 30);
+  ss.toast('Mình đang tính lại báo cáo, chờ chút nha...', MONYZ_MENU, 30);
   var s = refreshReports(ss);
   ss.setActiveSheet(ss.getSheetByName(DB_TAB));
   var pose = mascotPose_({ txCount: s.tx_count, errors: s.errors, alerts: s.warnings });
@@ -344,7 +345,7 @@ function refreshReportsFromMenu() {
   lines.push('Tính xong trong ' + s.seconds + ' giây.');
   if (!showMascotDialog_({ pose: pose, title: 'monyz: báo cáo đã cập nhật', lines: lines,
     errors: s.errors, alerts: s.warnings })) {
-    ss.toast('Xong trong ' + s.seconds + ' giây. Tài sản ròng ' + s.net_worth.toLocaleString('vi-VN') + ', ' + s.alerts + ' cảnh báo.', 'monyz', 10);
+    ss.toast('Xong trong ' + s.seconds + ' giây. Tài sản ròng ' + s.net_worth.toLocaleString('vi-VN') + ', ' + s.alerts + ' cảnh báo.', MONYZ_MENU, 10);
   }
 }
 
@@ -398,7 +399,7 @@ function onEditReports_(e) {
       if (cVal) sh.getRange(a.row, cVal).setValue(a.value);
       if (cDay) sh.getRange(a.row, cDay).setValue(today);
     });
-    ss.toast('Đã thêm ' + add.length + ' dòng Định giá. Chọn monyz → Cập nhật báo cáo để tính lại các tab khác.', 'monyz', 8);
+    ss.toast('Đã thêm ' + add.length + ' dòng Định giá. Chọn ' + MONYZ_MENU + ' → Cập nhật báo cáo để tính lại các tab khác.', MONYZ_MENU, 8);
   }
-  if (bad.length) ss.toast('Không hiểu số tiền: ' + bad.join('; ') + '. Gõ vd. 350tr, 1,1 tỷ, 45000000.', 'monyz', 12);
+  if (bad.length) ss.toast('Mình chưa hiểu số tiền: ' + bad.join('; ') + '. Bạn gõ kiểu 350tr, 1,1 tỷ hoặc 45000000 nha.', MONYZ_MENU, 12);
 }

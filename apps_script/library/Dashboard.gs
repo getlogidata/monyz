@@ -78,14 +78,14 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
   sh.getRange(O + 1, 1).setValue('Biểu đồ và tháng: ' + subtitle).setFontColor('#666666').setFontStyle('italic');
 
   var cards = function (row, title, items) {
-    sh.getRange(row, 1).setValue(title).setFontWeight('bold').setFontColor('#0b8043');
+    sh.getRange(row, 1).setValue(title).setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
     sh.getRange(row + 1, 1, 1, items.length).setValues([items.map(function (x) { return x[0]; })])
       .setFontColor('#666666').setFontSize(9).setWrap(true).setVerticalAlignment('bottom');
     sh.getRange(row + 2, 1, 1, items.length).setValues([items.map(function (x) {
       return x[1] === null || x[1] === undefined || !isFinite(x[1]) ? '-' : (x[2] === 'vnd' ? Math.round(x[1]) : x[1]);
     })]).setNumberFormats([items.map(function (x) { return DB_FMT[x[2]]; })])
       .setFontSize(15).setFontWeight('bold').setHorizontalAlignment('left');
-    sh.getRange(row + 1, 1, 2, items.length).setBackground('#f1f8e9')
+    sh.getRange(row + 1, 1, 2, items.length).setBackground(MONYZ_COLORS.teal100)
       .setBorder(true, true, true, true, true, false, '#ffffff', SpreadsheetApp.BorderStyle.SOLID_THICK);
   };
   var kRow = O + 3;
@@ -129,7 +129,7 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
   var c1 = kRow + 5, c2 = c1 + 17;
   chart(Charts.ChartType.COLUMN, rTier, c1, 1, 'Tháp tài sản: hiện tại so với mong muốn', { colors: ['#3d85c6', '#b7b7b7'] });
   chart(Charts.ChartType.COLUMN, rFlow, c1, 4, 'Thu và phân bổ 12 tháng', { colors: ['#6aa84f', '#e06666', '#3d85c6', '#999999'] });
-  chart(Charts.ChartType.LINE, rGrowth, c2, 1, 'Vốn gốc, vốn chủ và giá trị danh mục đầu tư', { colors: ['#999999', '#0b8043', '#3d85c6'] });
+  chart(Charts.ChartType.LINE, rGrowth, c2, 1, 'Vốn gốc, vốn chủ và giá trị danh mục đầu tư', { colors: ['#999999', MONYZ_COLORS.teal600, '#3d85c6'] });
   chart(Charts.ChartType.PIE, rType, c2, 4, 'Phân bổ theo loại tài sản', { pieHole: 0.4 });
 
   sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
@@ -267,7 +267,8 @@ var DB_KPI_FORMULA = [
 /** Dựng vùng số chính trên tab Dashboard (gọi từ setup()). Không đụng phần dbWrite_ ghi bên dưới. */
 function dbEnsureFormulaZone_(ss) {
   var sh = ss.getSheetByName(DB_TAB);
-  if (!sh) { sh = ss.insertSheet(DB_TAB, 0); sh.setTabColor('#0b8043'); }
+  if (!sh) sh = ss.insertSheet(DB_TAB, 0);
+  sh.setTabColor(MONYZ_COLORS.teal800);
   sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
   var needCols = DB_HELP_COL + 18;
   if (sh.getMaxColumns() < needCols) sh.insertColumnsAfter(sh.getMaxColumns(), needCols - sh.getMaxColumns());
@@ -297,16 +298,16 @@ function dbEnsureFormulaZone_(ss) {
   sh.getRange('A3').setFontColor(MONYZ_COLORS.teal800).setFontWeight('bold').setWrap(false);
   sh.getRange(14, DB_HELP_COL).setValue('Tư thế monyz').setFontColor('#999999');
   sh.getRange(14, DB_HELP_COL + 1).setFontColor('#999999');
-  sh.getRange('A4').setValue('Tài sản và nợ (hôm nay)').setFontWeight('bold').setFontColor('#0b8043');
+  sh.getRange('A4').setValue('Tài sản và nợ (hôm nay)').setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
   var K = DB_KPI_FORMULA.length;
   sh.getRange(5, 1, 1, K).setValues([DB_KPI_FORMULA.map(function (x) { return x[0]; })])
     .setFontColor('#666666').setFontSize(9).setWrap(true).setVerticalAlignment('bottom');
   sh.getRange(6, 1, 1, K).setNumberFormats([DB_KPI_FORMULA.map(function (x) { return DB_FMT[x[1]]; })])
     .setFontSize(15).setFontWeight('bold').setHorizontalAlignment('left');
-  sh.getRange(5, 1, 2, K).setBackground('#f1f8e9')
+  sh.getRange(5, 1, 2, K).setBackground(MONYZ_COLORS.teal100)
     .setBorder(true, true, true, true, true, false, '#ffffff', SpreadsheetApp.BorderStyle.SOLID_THICK);
-  sh.getRange('A8').setValue('Số dư tài khoản').setFontWeight('bold').setFontColor('#0b8043');
-  sh.getRange('D8').setValue('Dư nợ đang vay').setFontWeight('bold').setFontColor('#0b8043');
+  sh.getRange('A8').setValue('Số dư tài khoản').setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
+  sh.getRange('D8').setValue('Dư nợ đang vay').setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
   sh.getRange('A9:B9').setValues([['Tài khoản', 'Số dư']]).setFontWeight('bold').setBackground('#eceff1');
   sh.getRange('D9:F9').setValues([['Khoản vay', 'Đối tác', 'Dư nợ gốc']]).setFontWeight('bold').setBackground('#eceff1');
   sh.getRange(10, 2, DB_TABLE_ROWS, 1).setNumberFormat(DB_FMT.vnd);

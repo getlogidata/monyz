@@ -96,9 +96,9 @@ function notifySchemaOnOpen_() {
   try {
     var st = schemaStatus();
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (st.needsSetup) ss.toast('Chọn menu monyz → Cài đặt / cập nhật cấu trúc sổ để bắt đầu.', 'monyz', 15);
-    else if (st.needsUpgrade) ss.toast('Có cấu trúc dữ liệu mới (' + st.file + ' → ' + st.library + '). Chọn monyz → Nâng cấp cấu trúc dữ liệu.', 'monyz', 20);
-    else if (st.tooNew) ss.toast('Thư viện monyz của file này cũ hơn dữ liệu. Xem monyz → Thông tin phiên bản.', 'monyz', 20);
+    if (st.needsSetup) ss.toast('Chào bạn, mình là monyz. Chọn menu ' + MONYZ_MENU + ' → Cài đặt / cập nhật cấu trúc sổ để bắt đầu nha.', MONYZ_MENU, 15);
+    else if (st.needsUpgrade) ss.toast('Sổ có bản cấu trúc mới (' + st.file + ' → ' + st.library + '). Chọn ' + MONYZ_MENU + ' → Nâng cấp cấu trúc dữ liệu nhé.', MONYZ_MENU, 20);
+    else if (st.tooNew) ss.toast('Thư viện monyz của file này cũ hơn dữ liệu. Xem ' + MONYZ_MENU + ' → Thông tin phiên bản.', MONYZ_MENU, 20);
   } catch (err) {
     // onOpen không được làm hỏng việc mở file
   }

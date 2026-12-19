@@ -47,7 +47,7 @@ var MONYZ_TXN_KEYS = {
 
 var MONYZ_SCHEMA = [
   {
-    key: 'settings', name: 'Cài đặt', kv: true, color: '#9e9e9e',
+    key: 'settings', name: 'Cài đặt', kv: true, color: '#5B6B68',
     columns: [['Khoá', 'key', 'text', { w: 260 }], ['Giá trị', 'value', 'text', { w: 220 }]],
     rows: [
       ['Tên sổ', 'book_name', 'text', { req: true, def: 'Sổ tài chính của tôi', note: 'Tên hiển thị của sổ (một file = một sổ).' }],
@@ -62,7 +62,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'jars', name: 'Hũ', color: '#f6b26b',
+    key: 'jars', name: 'Hũ', color: '#FFC24B',
     columns: [
       ['Mã hũ', 'jar_id', 'text', { req: true, w: 110, note: 'Mã viết hoa không dấu, vd. THIET_YEU.' }],
       ['Tên hũ', 'name', 'text', { req: true, w: 140 }],
@@ -85,7 +85,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'accounts', name: 'Tài khoản', color: '#f6b26b',
+    key: 'accounts', name: 'Tài khoản', color: '#FFC24B',
     columns: [
       ['Mã TK', 'account_id', 'text', { req: true, w: 110, note: 'Mã viết hoa không dấu, vd. TPBANK, TIEN_MAT.' }],
       ['Tên', 'name', 'text', { req: true, w: 180 }],
@@ -98,7 +98,7 @@ var MONYZ_SCHEMA = [
     defaults: [['TIEN_MAT', 'Tiền mặt', 'Tiền mặt', '', true, '', true]]
   },
   {
-    key: 'transactions', name: 'Giao dịch', color: '#6aa84f', frozenCols: 1,
+    key: 'transactions', name: 'Giao dịch', color: '#127A6B', frozenCols: 1,
     columns: [
       ['Mã GD', 'txn_id', 'text', { req: true, w: 85, note: 'Để trống khi gõ tay: tự sinh G000123. Ghi qua API/AI thì bên ghi tự điền mã kế tiếp.' }],
       ['Ngày', 'date', 'date', { req: true, w: 95, note: 'Ngày tiền thực sự đi hoặc đến.' }],
@@ -122,7 +122,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'assets', name: 'Tài sản', color: '#3d85c6', frozenCols: 1,
+    key: 'assets', name: 'Tài sản', color: '#5CC4AE', frozenCols: 1,
     columns: [
       ['Mã TS', 'asset_id', 'text', { req: true, w: 130, note: 'Mã viết hoa không dấu, vd. CCQ_DCDS, VANG_01.' }],
       ['Tên', 'name', 'text', { req: true, w: 200 }],
@@ -145,7 +145,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'valuations', name: 'Định giá', color: '#3d85c6',
+    key: 'valuations', name: 'Định giá', color: '#5CC4AE',
     columns: [
       ['Ngày', 'date', 'date', { req: true, w: 95 }],
       ['Mã TS', 'asset_id', 'ref', { req: true, ref: 'assets', w: 130 }],
@@ -157,7 +157,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'loans', name: 'Khoản vay', color: '#cc0000', frozenCols: 1,
+    key: 'loans', name: 'Khoản vay', color: '#FF9C8A', frozenCols: 1,
     columns: [
       ['Mã khoản vay', 'loan_id', 'text', { req: true, w: 95, note: 'V001...' }],
       ['Chiều', 'direction', 'enum', { req: true, list: 'loanDirection', w: 80 }],
@@ -176,7 +176,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'loan_periods', name: 'Lịch kì vay', color: '#cc0000',
+    key: 'loan_periods', name: 'Lịch kì vay', color: '#FF9C8A',
     columns: [
       ['Mã khoản vay', 'loan_id', 'ref', { req: true, ref: 'loans', w: 95 }],
       ['Kì', 'period_no', 'num', { req: true, w: 50 }],
@@ -188,7 +188,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'jar_plans', name: 'Kế hoạch hũ', color: '#f6b26b',
+    key: 'jar_plans', name: 'Kế hoạch hũ', color: '#FFC24B',
     columns: [
       ['Tháng', 'month', 'month', { req: true, w: 80 }],
       ['Mã hũ', 'jar_id', 'ref', { req: true, ref: 'jars', extra: ['_THU'], loose: true, w: 100, note: 'Dòng Thu dự kiến của tháng: chọn _THU.' }],
@@ -199,7 +199,7 @@ var MONYZ_SCHEMA = [
     ]
   },
   {
-    key: 'targets', name: 'Mục tiêu phân bổ', color: '#9e9e9e',
+    key: 'targets', name: 'Mục tiêu phân bổ', color: '#5B6B68',
     columns: [
       ['Theo', 'dimension', 'enum', { req: true, list: 'targetDimension', w: 110 }],
       ['Giá trị', 'key', 'text', { req: true, w: 120, note: 'Tên lớp hoặc loại tài sản, vd. Bảo vệ, CCQ.' }],
@@ -434,7 +434,7 @@ function seedSettings_(sh, tab, report) {
 function styleHeader_(sh, width) {
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, width)
-    .setFontWeight('bold').setBackground('#263238').setFontColor('#ffffff')
+    .setFontWeight('bold').setBackground(MONYZ_COLORS.teal800).setFontColor('#ffffff')
     .setVerticalAlignment('middle').setWrap(true);
   sh.setRowHeight(1, 36);
 }
@@ -448,7 +448,7 @@ function formatSettings_(sh, tab) {
   var keys = sh.getRange(2, 1, n, 1).getValues();
   var byLabel = {};
   tab.rows.forEach(function (r) { byLabel[r[0]] = r; });
-  sh.getRange(2, 1, n, 1).setFontWeight('bold').setBackground('#eceff1');
+  sh.getRange(2, 1, n, 1).setFontWeight('bold').setBackground(MONYZ_COLORS.teal100);
   keys.forEach(function (k, i) {
     var r = byLabel[String(k[0]).trim()];
     if (!r) return;
@@ -517,7 +517,7 @@ function formatTab_(ss, sh, tab) {
     var o = col[3] || {};
     var head = sh.getRange(1, c);
     head.setNote((o.req ? '(Bắt buộc) ' : '') + (o.note || '') + '\nkey: ' + col[1]);
-    if (o.req) head.setFontColor('#ffd54f');
+    if (o.req) head.setFontColor(MONYZ_COLORS.gold400);
     if (o.w) sh.setColumnWidth(c, o.w);
     var body = sh.getRange(2, c, rows, 1);
     var fmt = MONYZ_FORMATS[col[2]];
@@ -856,7 +856,8 @@ function checkFormula_(colOf) {
 /** Tạo / dựng lại tab Kiểm tra (gọi từ setup()). */
 function ensureCheckTab_(ss) {
   var sh = ss.getSheetByName(MONYZ_CHECK_TAB);
-  if (!sh) { sh = ss.insertSheet(MONYZ_CHECK_TAB, ss.getSheets().length); sh.setTabColor('#e69138'); }
+  if (!sh) { sh = ss.insertSheet(MONYZ_CHECK_TAB, ss.getSheets().length); }
+  sh.setTabColor(MONYZ_COLORS.gold600);
   sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
   sh.clear();
   var cols = {};
@@ -870,7 +871,7 @@ function ensureCheckTab_(ss) {
   sh.getRange('A2').setValue('Tự tính bằng công thức, không sửa tay. Sửa ở tab gốc (cột Dòng = số dòng trên tab đó) thì bảng tự cập nhật.')
     .setFontColor('#666666').setFontStyle('italic');
   sh.getRange(F - 1, 1, 1, 4).setValues([['Tab', 'Dòng', 'Mã', 'Lỗi']])
-    .setFontWeight('bold').setBackground('#263238').setFontColor('#ffffff');
+    .setFontWeight('bold').setBackground(MONYZ_COLORS.teal800).setFontColor('#ffffff');
   setFormulasEn_(ss, [
     [sh.getRange('B1'), '=COUNTIF(D' + F + ':D,"?*")'],
     [sh.getRange('C1'), '=IF(B1=0,"Không thấy lỗi","Có "&B1&" dòng cần sửa: xem bảng dưới")'],

@@ -31,7 +31,7 @@ function version() {
  */
 function onOpen(e) {
   SpreadsheetApp.getUi()
-    .createMenu('monyz')
+    .createMenu(MONYZ_MENU)
     .addItem('Xem dashboard', 'monyzDashboard')
     .addItem('Cập nhật báo cáo', 'monyzRefreshReports')
     .addSeparator()

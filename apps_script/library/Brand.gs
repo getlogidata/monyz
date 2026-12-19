@@ -16,6 +16,9 @@ var MONYZ_COLORS = {
 
 var MONYZ_POSES = ['chao', 'nghi', 'nhac', 'vui'];
 
+// Tên menu + tiêu đề toast. Menu Sheets không chèn được ảnh: 🌱 là mầm lá trên nắp hũ của nhân vật.
+var MONYZ_MENU = '🌱 monyz';
+
 function mascotUrl_(pose) {
   return MONYZ_ASSET_BASE + 'monyz-' + pose + '.png';
 }
