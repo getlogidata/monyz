@@ -69,7 +69,7 @@ def foot(root: str) -> str:
     return f"""<footer class="foot">
   <div class="wrap">
     <a class="logo" href="{root or './'}" aria-label="monyz, về trang chủ"><img src="{root}assets/brand/logo-white.svg" alt="monyz" width="94" height="34"></a>
-    <p class="tag">Chia trước cho yên, tiêu sau cho vui.</p>
+    <p class="tag">Chia trước cho yên, tiêu sau cho vui</p>
     <ul>
       <li><a href="{root}cai-dat/">Cài đặt</a></li>
       <li><a href="{root}cach-dung/">Cách dùng</a></li>
