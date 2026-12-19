@@ -1,4 +1,30 @@
-# Quy trình phát hành monyz (thư viện Apps Script)
+# Quy trình phát hành monyz
+
+Hai thứ phát hành độc lập: **skill AI** (`skill/monyz/`, mục ngay dưới) và **thư viện Apps Script** (các mục sau).
+
+## Phát hành skill
+
+Người dùng cài skill bằng link cố định `https://github.com/getlogidata/monyz/tree/main/skill/monyz` (luôn là bản trên
+`main`), hoặc tải `monyz-skill.zip` ở trang Releases. Skill đã cài là bản chụp lúc cài: muốn bản mới, người dùng cài lại.
+
+1. Sửa `skill/monyz/`. Chỉ đặt file `.md` / `.json`; link giữa các file là đường dẫn tương đối **trong** thư mục skill
+   (skill cài lẻ không thấy phần còn lại của repo; tài liệu ngoài skill thì dùng link `https://github.com/...`).
+2. Tăng `skill_version` trong `SKILL.md` (dòng `skill_version: X.Y.Z` ở thân file, không đặt trong frontmatter) nếu skill
+   đổi hành vi. Skill đổi cách hiểu cấu trúc dữ liệu thì cập nhật cả `schema_version` nó hiểu.
+3. Kiểm đóng gói trên máy:
+   ```bash
+   python scripts/build_skill_zip.py      # → dist/monyz-skill.zip, kiểm frontmatter + link nội bộ
+   ```
+4. Commit, push `main`. Từ lúc này link cài đã trả bản mới.
+5. Tạo Release (tag trùng `skill_version`):
+   ```bash
+   git tag v0.1.0 && git push origin v0.1.0
+   ```
+   Workflow `.github/workflows/release.yml` chạy test, kiểm tag khớp `skill_version`, build zip và tạo Release
+   `monyz v0.1.0` đính kèm `monyz-skill.zip`. Làm tay khi không có Actions:
+   `gh release create v0.1.0 dist/monyz-skill.zip --title "monyz v0.1.0" --generate-notes`.
+
+# Phát hành thư viện Apps Script
 
 Dành cho người bảo trì (tài khoản sở hữu thư viện, đã `clasp login`). Lệnh chạy ở gốc repo bằng Git Bash.
 

@@ -1,0 +1,49 @@
+# Đẩy tag vX.Y.Z → chạy test, đóng gói skill, tạo GitHub Release đính kèm monyz-skill.zip.
+# Quy trình: docs/release.md → "Phát hành skill".
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Test
+        run: |
+          node tests/test_reports.js
+          node tests/test_quick_entry.js
+          node tests/test_formulas.js
+          python samples/check_samples.py
+
+      - name: Tag khớp skill_version
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(grep -m1 -oP '^skill_version:\s*\K[0-9][0-9A-Za-z.\-]*' skill/monyz/SKILL.md || true)"
+          if [ -n "$have" ] && [ "$have" != "$want" ]; then
+            echo "Tag $GITHUB_REF_NAME khác skill_version $have trong SKILL.md"; exit 1
+          fi
+
+      - name: Build skill zip
+        run: python scripts/build_skill_zip.py
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/monyz-skill.zip \
+            --title "monyz $GITHUB_REF_NAME" --generate-notes --verify-tag
