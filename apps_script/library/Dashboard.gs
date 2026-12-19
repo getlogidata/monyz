@@ -75,7 +75,7 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
   // chỉ xoá phần của mình: dưới vùng công thức, cột A..P (bảng tính phụ của vùng công thức ở cột T trở đi)
   sh.getRange(O + 1, 1, sh.getMaxRows() - O, DB_DATA_COL + 6).clear();
 
-  sh.getRange(O + 1, 1).setValue('Biểu đồ và tháng: ' + subtitle).setFontColor('#666666').setFontStyle('italic');
+  sh.getRange(O + 1, 1).setValue(DB_LOWER_MARK + subtitle).setFontColor('#666666').setFontStyle('italic');
 
   var cards = function (row, title, items) {
     sh.getRange(row, 1).setValue(title).setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
@@ -278,8 +278,21 @@ function dbEnsureFormulaZone_(ss) {
   var needCols = DB_HELP_COL + 18;
   if (sh.getMaxColumns() < needCols) sh.insertColumnsAfter(sh.getMaxColumns(), needCols - sh.getMaxColumns());
   if (sh.getMaxRows() < 60) sh.insertRowsAfter(sh.getMaxRows(), 60 - sh.getMaxRows());
-  // Bố cục cũ (thẻ KPI + biểu đồ từ dòng 4) đè lên vùng mới: gỡ biểu đồ, Cập nhật báo cáo sẽ vẽ lại bên dưới.
-  sh.getCharts().forEach(function (c) { if (c.getContainerInfo().getAnchorRow() <= DB_TOP) sh.removeChart(c); });
+  // Bố cục cũ (trước T290: thẻ KPI + biểu đồ + bảng số từ dòng 4) tràn qua dòng DB_TOP. Chỉ xoá dòng 1..DB_TOP thì
+  // phần dưới còn sót nửa bảng số (mất tiêu đề + mấy tháng đầu) và biểu đồ trỏ vùng cũ. Nhận ra bố cục mới bằng dòng
+  // chú thích dbWrite_ ghi ở A(DB_TOP+1); không có thì dọn cả phần dưới + mọi biểu đồ, Cập nhật báo cáo vẽ lại.
+  var lowerReset = !dbLowerIsCurrent_(sh.getRange(DB_TOP + 1, 1).getDisplayValue());
+  var lowerHadContent = false;
+  if (lowerReset) {
+    var lower = sh.getRange(DB_TOP + 1, 1, sh.getMaxRows() - DB_TOP, DB_DATA_COL + 6);
+    lowerHadContent = sh.getCharts().length > 0 || lower.getValues().some(function (r) { return r.some(function (v) { return v !== ''; }); });
+    sh.getCharts().forEach(function (c) { sh.removeChart(c); });
+    lower.breakApart().clear();
+    sh.getRange(DB_TOP + 1, 1).setValue(DB_LOWER_MARK + 'chưa có, chọn menu ' + MONYZ_MENU + ' → Cập nhật báo cáo để vẽ.')
+      .setFontColor('#666666').setFontStyle('italic');
+  } else {
+    sh.getCharts().forEach(function (c) { if (c.getContainerInfo().getAnchorRow() <= DB_TOP) sh.removeChart(c); });
+  }
   sh.getRange(1, 1, DB_TOP, DB_DATA_COL + 6).clear();
   sh.getRange(1, DB_HELP_COL, sh.getMaxRows(), needCols - DB_HELP_COL + 1).clear();
   sh.setHiddenGridlines(true);
@@ -352,6 +365,13 @@ function dbEnsureFormulaZone_(ss) {
   for (var c = 1; c <= K; c++) sh.setColumnWidth(c, 150);
   sh.setRowHeight(6, 34);
   sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
+  return { lowerReset: lowerReset && lowerHadContent };
+}
+
+/** Dòng chú thích dbWrite_ ghi ở đầu phần dưới (A(DB_TOP+1)); có nó = phần dưới đã theo bố cục mới. Thuần. */
+var DB_LOWER_MARK = 'Biểu đồ và tháng: ';
+function dbLowerIsCurrent_(a) {
+  return String(a || '').indexOf(DB_LOWER_MARK) === 0;
 }
 
 // ---------------------------------------------------------------------------

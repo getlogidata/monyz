@@ -88,6 +88,8 @@ function upgradeSchemaFromMenu() {
   if (r.steps.length) lines.push('Đã chạy: ' + r.steps.join('; '));
   if (r.setup.created.length) lines.push('Tab mới: ' + r.setup.created.join(', '));
   if (r.setup.addedColumns.length) lines.push('Cột mới: ' + r.setup.addedColumns.join(', '));
+  var redraw = redrawDashboardAfterSetup_(r.setup);
+  if (redraw) lines.push(redraw);
   ui.alert('monyz: nâng cấp xong', lines.join('\n'), ui.ButtonSet.OK);
 }
 

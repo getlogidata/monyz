@@ -319,7 +319,8 @@ function setup() {
     protectHeader_(sh, tab);
   });
   ensureCheckTab_(ss); // tab Kiểm tra bằng công thức (T291)
-  dbEnsureFormulaZone_(ss); // số chính trên tab Dashboard bằng công thức (T290, Dashboard.gs)
+  // số chính trên tab Dashboard bằng công thức (T290, Dashboard.gs); sổ bố cục cũ thì phần dưới bị dọn → cần vẽ lại
+  report.dashboardReset = dbEnsureFormulaZone_(ss).lowerReset;
 
   // 4) Bỏ tab trống mặc định của file mới (Trang tính1 / Sheet1)
   if (freshFile) {
@@ -371,6 +372,8 @@ function setupFromMenu() {
   if (st.needsUpgrade || st.tooNew) { upgradeSchemaFromMenu(); return; }
   var r = setup();
   var lines = [];
+  var redraw = redrawDashboardAfterSetup_(r);
+  if (redraw) lines.push(redraw);
   lines.push(r.created.length ? 'Đã tạo tab: ' + r.created.join(', ') : 'Đủ tab, không tạo thêm.');
   if (r.addedColumns.length) lines.push('Đã thêm cột: ' + r.addedColumns.join(', '));
   if (r.seeded.length) lines.push('Đã điền mặc định: ' + r.seeded.join(', '));
@@ -382,6 +385,20 @@ function setupFromMenu() {
     lines: lines.concat(['Việc tiếp: điền Tên sổ ở tab Cài đặt, rồi khai Tài khoản và Hũ (hoặc nhờ Claude làm giúp).']),
     tips: fresh ? ['lập kế hoạch hũ cho mình', 'lương về 25tr', 'trả thẻ 3 triệu'] : []
   });
+}
+
+/**
+ * Sổ bố cục Dashboard cũ: setup() đã dọn phần biểu đồ + thẻ tháng (report.dashboardReset) → Cập nhật báo cáo luôn để
+ * vẽ lại, khỏi để Dashboard trống nửa dưới. Trả một dòng báo kết quả ('' nếu không cần).
+ */
+function redrawDashboardAfterSetup_(report) {
+  if (!report || !report.dashboardReset) return '';
+  try {
+    refreshReports(SpreadsheetApp.getActiveSpreadsheet());
+    return 'Đã vẽ lại biểu đồ và thẻ tháng trên tab ' + DB_TAB + ' (bố cục mới).';
+  } catch (e) {
+    return 'Chưa vẽ lại được biểu đồ Dashboard (' + e.message + '). Chọn ' + MONYZ_MENU + ' → Cập nhật báo cáo.';
+  }
 }
 
 function isMonyzTab_(name) {

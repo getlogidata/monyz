@@ -186,4 +186,9 @@ if (fs.existsSync(DATA)) for (const d of fs.readdirSync(DATA).sort()) {
   near(r.growth.find(x => x.month === 202601).base, 30, 'vốn gốc tháng 1 = phân bổ hũ Đầu tư');
   console.log('OK trường hợp dựng tay');
 }
+// Dashboard bố cục cũ (trước T290) để lại nửa bảng số dưới dòng 24: nhận ra bằng dòng chú thích dbWrite_ ở A25
+{
+  assert.ok(ctx.dbLowerIsCurrent_(ctx.DB_LOWER_MARK + 'Ngày báo cáo 19/12/2026'), 'phần dưới bố cục mới'); n++;
+  assert.ok(!ctx.dbLowerIsCurrent_('') && !ctx.dbLowerIsCurrent_('03/2026') && !ctx.dbLowerIsCurrent_(null), 'phần dưới bố cục cũ / trống'); n++;
+}
 console.log(`OK ${n} kiểm tra`);
