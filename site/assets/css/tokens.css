@@ -1,0 +1,50 @@
+/* Sinh bởi site/assets/brand/make_brand.py — không sửa tay. */
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/be-vietnam-pro-400.woff') format('woff');}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/be-vietnam-pro-600.woff') format('woff');}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/be-vietnam-pro-800.woff') format('woff');}
+:root{
+  --mz-c-ink: #23302E;
+  --mz-c-muted: #5B6B68;
+  --mz-c-teal-800: #0F5C55;
+  --mz-c-teal-600: #127A6B;
+  --mz-c-teal-500: #1F9E89;
+  --mz-c-teal-300: #5CC4AE;
+  --mz-c-teal-100: #DDF3EE;
+  --mz-c-gold-400: #FFC24B;
+  --mz-c-gold-600: #E0A12A;
+  --mz-c-blush: #FF9C8A;
+  --mz-c-cream: #FFF8EC;
+  --mz-c-surface: #FFFFFF;
+  --mz-c-line: #EAE3D4;
+  --mz-c-good: #127A6B;
+  --mz-c-bad: #B42318;
+  --mz-c-bad-soft: #FDECEC;
+  --mz-c-warn: #8A5300;
+  --mz-c-warn-soft: #FFF4E0;
+  --mz-c-info: #2F6FB0;
+  --mz-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mz-font-weight-regular: 400;
+  --mz-font-weight-semibold: 600;
+  --mz-font-weight-bold: 800;
+  --mz-fs-xs: 0.8125rem;
+  --mz-fs-sm: 0.9375rem;
+  --mz-fs-md: 1.0625rem;
+  --mz-fs-lg: 1.25rem;
+  --mz-fs-xl: 1.625rem;
+  --mz-fs-2xl: 2.125rem;
+  --mz-fs-3xl: 2.875rem;
+  --mz-r-sm: 8px;
+  --mz-r-md: 14px;
+  --mz-r-lg: 22px;
+  --mz-r-pill: 999px;
+  --mz-s-1: 4px;
+  --mz-s-2: 8px;
+  --mz-s-3: 12px;
+  --mz-s-4: 16px;
+  --mz-s-5: 24px;
+  --mz-s-6: 32px;
+  --mz-s-7: 48px;
+  --mz-s-8: 72px;
+  --mz-shadow-card: 0 1px 2px rgba(35,48,46,.06), 0 4px 16px rgba(35,48,46,.06);
+  --mz-shadow-pop: 0 8px 32px rgba(35,48,46,.14);
+}
