@@ -1,6 +1,6 @@
 # Bộ dữ liệu mẫu (giả)
 
-Sổ mẫu cho template gốc và file dev (T237). **Toàn bộ là hư cấu**: tên người, đối tác, nơi gửi, giá và số tiền đều bịa, số tròn. Không lấy gì từ `data/` hay `input/`.
+Sổ mẫu cho file **monyz - Sổ demo** (chỉ để xem) và file dev (T237). Template gốc `monyz - Sổ mới` là sổ **sạch**, không chứa dữ liệu này. **Toàn bộ là hư cấu**: tên người, đối tác, nơi gửi, giá và số tiền đều bịa, số tròn. Không lấy gì từ `data/` hay `input/`.
 
 ## Gia đình hư cấu
 
@@ -11,7 +11,7 @@ Sổ mẫu cho template gốc và file dev (T237). **Toàn bộ là hư cấu**:
 
 ## Dữ liệu phủ những gì
 
-- **10 bảng** theo `docs/data_model.md` v1.2. Header là `key` không dấu, cùng định dạng với `scripts/monyz_ref.py` (`COLUMNS`): utf-8-sig, bool TRUE/FALSE, ngày ISO, cột `type` ghi nhãn tiếng Việt.
+- **10 bảng** theo [`docs/data_model.md`](../docs/data_model.md). Header là `key` không dấu, cùng định dạng với `scripts/monyz_ref.py` (`COLUMNS`): utf-8-sig, bool TRUE/FALSE, ngày ISO, cột `type` ghi nhãn tiếng Việt.
 - **Đủ 17 loại giao dịch §4:**
   - lương hằng tháng, một khoản thu có `period` khác tháng nhận, thưởng tháng 12;
   - phân bổ 9 hũ đúng theo Kế hoạch hũ (`jar_plans`). Mỗi tháng có dòng `_THU`; tháng 6 hũ Con cái ghi số tiền thay vì tỉ lệ;
@@ -49,3 +49,27 @@ python samples/check_samples.py   # kiểm cột, 17 loại, ràng buộc, tham 
 ```
 
 `check_samples.py` trả mã thoát 1 nếu có lỗi. Nếu sửa dữ liệu mẫu thì sửa `make_samples.py`, không sửa tay CSV.
+
+## Dựng Template gốc sạch + Sổ demo (người bảo trì)
+
+Cần tài khoản sở hữu thư viện, đã `clasp login`. Làm sau mỗi lần đổi cấu trúc (tăng `MONYZ_SCHEMA_VERSION`).
+
+**Template gốc `monyz - Sổ mới`** (file `1zK1tosI...`, xem `apps_script/README.md`):
+
+1. `bash apps_script/push.sh release "<version>: mô tả"` (ghim template vào version mới).
+2. Mở template. Xoá mọi dòng dữ liệu ở tab Giao dịch, Tài sản, Định giá, Khoản vay, Lịch kì vay, Kế hoạch hũ (nếu có).
+   Giữ dòng tiêu đề, hũ mặc định, tài khoản `TIEN_MAT`, Mục tiêu phân bổ mặc định.
+3. Menu monyz → Cài đặt / cập nhật cấu trúc sổ. Kiểm: tab Cài đặt có `Tên sổ` = "Sổ tài chính của tôi", `Phiên bản cấu trúc`
+   = số mới; tab Kiểm tra `B1` = 0 (không ra `#ERROR!`); tab Dashboard dòng 1–24 ra số 0, không lỗi công thức.
+4. Đổi tên file thành `monyz - Sổ mới`. Xoá các tab báo cáo (BC ...) nếu có. Chia sẻ "Bất kỳ ai có đường liên kết: Người
+   xem" (cùng với thư viện). Điền mã file vào `skill/monyz/references/migrations.md` §4 (và `tao_so.md` khi có).
+
+**Sổ demo `monyz - Sổ demo`** (dữ liệu trong thư mục này):
+
+1. Mở template → Tệp → Tạo bản sao, đặt tên `monyz - Sổ demo`.
+2. Đăng ký bản sao để đẩy shim nạp dữ liệu: `bash apps_script/push.sh register demo <SCRIPT_ID>`, rồi
+   `python scripts/gen_dev_loader.py samples apps_script/copies/demo/src/DevLoader.gs` và
+   `(cd apps_script/copies/demo && clasp push -f)`.
+3. Trong trình Apps Script của bản sao chạy `devLoadSamples`, rồi ở Sheets chọn monyz → Cập nhật báo cáo.
+4. Đẩy lại shim sạch (bỏ DevLoader): `bash apps_script/push.sh copy demo <version>`.
+5. Chia sẻ "Bất kỳ ai có đường liên kết: Người xem". Link dashboard: `MONYZ_WEBAPP_URL?id=<mã Sổ demo>`.
