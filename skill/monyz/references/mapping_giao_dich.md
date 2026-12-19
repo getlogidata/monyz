@@ -99,8 +99,8 @@ Ghi qua connector (API) thì `onEdit` của Apps Script **không chạy** và da
 **Trước khi ghi**
 
 1. Đã qua bước kiểm sổ đầu phiên (SKILL.md §1.1).
-2. Đọc **dòng 1** tab Giao dịch để biết vị trí từng cột (theo tên tiêu đề, không giả định thứ tự).
-3. Đọc **ngay trước khi ghi** toàn bộ cột `Mã GD` (đọc lại, không dùng số đã đọc từ đầu cuộc chat: người khác có thể vừa ghi thêm). Lấy số lớn nhất trong các mã dạng `G` + chữ số, bỏ qua ô trống và mã khác dạng.
+2. Vị trí từng cột lấy từ dòng 1 tab Giao dịch đã đọc ở bước kiểm sổ (theo tên tiêu đề, không giả định thứ tự); không đọc lại.
+3. Đọc **ngay trước khi ghi** cột `Mã GD` (lần đầu `'Giao dịch'!A:A` trong lệnh đọc gộp đầu phiên; các lần sau chỉ đọc phần đuôi từ dòng cuối đã biết, vd. `'Giao dịch'!A210:A400`; đọc lại, không dùng số đã đọc từ đầu cuộc chat: người khác có thể vừa ghi thêm). Lần đọc này cho luôn **dòng trống đầu tiên** (mục Chỗ ghi bên dưới). Lấy số lớn nhất trong các mã dạng `G` + chữ số, bỏ qua ô trống và mã khác dạng.
 4. Mã mới = số lớn nhất + 1, viết `G` + 6 chữ số, đệm số 0 bên trái: `G000085` → `G000086`; cột trống → `G000001`. Ghi n dòng một lần thì tăng dần `G000086`, `G000087`, … theo đúng thứ tự dòng.
 
 **Giá trị từng ô**
@@ -132,8 +132,8 @@ Vì sao không append: (a) tab trống thì Sheets chèn dòng ngay dưới tiê
 
 **Sau khi ghi**
 
-1. Đọc lại các dòng vừa ghi: đúng cột, Số tiền là số (không bị thành chữ), Ngày là ngày.
-2. Đọc `'Kiểm tra'!A1:D` (`B1` = số dòng lỗi; bảng `Tab | Dòng | Mã | Lỗi` từ dòng 5).
+1. **Một** lệnh đọc gộp hai vùng: các dòng vừa ghi và `'Kiểm tra'!A1:D`. Dòng vừa ghi: đúng cột, Số tiền là số (không bị thành chữ), Ngày là ngày.
+2. Tab Kiểm tra: `B1` = số dòng lỗi; bảng `Tab | Dòng | Mã | Lỗi` từ dòng 5.
    - Có dòng lỗi mang **Mã GD vừa ghi** → báo người dùng đúng lỗi, đề nghị sửa ngay đúng ô đó (nêu giá trị cũ → mới, chờ xác nhận). Không xoá dòng khi chưa được đồng ý.
    - Lỗi thuộc dòng cũ (có từ trước) → chỉ nhắc một câu, không tự sửa.
    - Không có lỗi của dòng mới → báo đã ghi kèm Mã GD (vd. "Đã ghi G000086, G000087. Đâu vào đấy rồi nha.").

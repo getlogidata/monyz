@@ -10,7 +10,7 @@ Thử lần lượt, lớp sau đỡ lớp trước:
 1. **Bộ nhớ / hướng dẫn Project:** có câu dạng "Sổ monyz của … là <link>" → lấy mã file từ link.
 2. **Tìm trong Drive** (connector Google Drive): file Google Sheets có tên chứa `monyz`, bỏ file trong thùng rác, bỏ
    file tên `monyz - Sổ mới` (template gốc) và `monyz - Sổ demo` (sổ mẫu chỉ để xem).
-3. **Xác minh từng file tìm được** (cả file lấy từ bộ nhớ): đọc `'Cài đặt'!A1:B20`. Đúng là sổ monyz khi có dòng
+3. **Xác minh từng file tìm được** (cả file lấy từ bộ nhớ): đọc `'Cài đặt'!A1:B20`. Chỉ một file thì dùng luôn lệnh đọc gộp đầu phiên (SKILL.md §1.1, có vùng Cài đặt) làm bước xác minh, không đọc riêng. Đúng là sổ monyz khi có dòng
    `Tên sổ` và `Phiên bản cấu trúc`. Không đạt thì bỏ qua file đó (link nhớ sai thì rơi xuống bước 2).
 
 Kết quả:

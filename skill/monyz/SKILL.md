@@ -80,13 +80,28 @@ Người mới, sổ trống: không hỏi dồn, bắt đầu từ thu nhập t
 
 Ghi qua connector thì Sheets **không chặn** dữ liệu sai, nên skill tự kiểm. Làm một lần mỗi cuộc chat, trước lần ghi đầu tiên (chỉ đọc thì không bắt buộc, nhưng lệch cấu trúc thì vẫn báo):
 
-1. Đọc **dòng 1** của mọi tab trong sổ (một lần đọc nhiều vùng). So với [schema.md](references/schema.md) §1: đủ tab, mỗi tab đủ các cột đúng từng chữ. Cột thừa thì bỏ qua.
-2. Đọc tab `Cài đặt`, khoá `Phiên bản cấu trúc` (không có = cấu trúc 1). So với cấu trúc skill hiểu (ghi đầu schema.md):
+**Một lệnh đọc duy nhất** (lệnh đọc nhiều vùng của connector, vd. `get_spreadsheet` với `ranges`, `includeGridData` và `fields` chỉ lấy `sheets.properties.title` + `sheets.data.rowData.values.formattedValue`; hoặc batch get), lấy cùng lúc: `'<tab>'!1:1` của mọi tab, `'Cài đặt'!A:B`, `'Tài khoản'!A:D`, `'Hũ'!A:D`, `'Giao dịch'!A:A`, `'Kiểm tra'!A1:D`. Kết quả trả theo thứ tự tab trong file, nhận tab theo `title`. Không đọc cột ô tích (Tài khoản E, G; Hũ G): sổ mới có sẵn FALSE tới dòng 1000, đọc vào chỉ tốn lượt. Đã thử 2026-12-19: một lệnh, đủ dữ liệu. Thêm `'Tài sản'!A:D` / `'Khoản vay'!A:D` khi câu nói đụng tới tài sản, khoản vay. Từ một lần đọc này làm cả 4 bước dưới, **không đọc lại từng tab riêng**:
+
+1. Dòng 1 các tab so với [schema.md](references/schema.md) §1: đủ tab, mỗi tab đủ các cột đúng từng chữ. Cột thừa thì bỏ qua.
+2. Khoá `Phiên bản cấu trúc` trong vùng Cài đặt (không có = cấu trúc 1). So với cấu trúc skill hiểu (ghi đầu schema.md):
    - sổ **mới hơn** skill → **không ghi**; báo cài lại skill bằng link (câu mẫu ở [migrations.md](references/migrations.md) §3);
    - sổ **cũ hơn** skill → vẫn đọc được; trước khi ghi, đề nghị nâng cấp sổ theo [migrations.md](references/migrations.md) (menu monyz, hoặc skill tự nâng qua connector khi người dùng đồng ý).
 3. **Thiếu tab hoặc thiếu cột → dừng, không ghi dòng nào.** Báo đúng tab và cột thiếu, vd. "Tab Giao dịch thiếu cột `Phần lãi`. Mình chưa ghi gì để khỏi lệch sổ. Bạn kiểm lại tên cột (có thể bị đổi tên hoặc xoá), hoặc chạy menu monyz → Cài đặt / cập nhật cấu trúc sổ." Không tự thêm/đổi tên cột, không ghi "tạm" vào cột khác.
-4. Đọc `Kiểm tra!B1`: khác 0 thì báo số dòng lỗi có sẵn (không chặn ghi, nhưng nói trước để không lẫn với dòng mới).
-5. Đạt cả 4 bước thì ghi bình thường; nhớ kết quả cho cả cuộc chat, không kiểm lại mỗi lần ghi.
+4. `Kiểm tra!B1`: khác 0 thì báo số dòng lỗi có sẵn (không chặn ghi, nhưng nói trước để không lẫn với dòng mới).
+5. Đạt cả 4 bước thì ghi bình thường; **nhớ cho cả cuộc chat** kết quả kiểm, danh sách mã Tài khoản/Hũ (tên ↔ mã), vị trí cột Giao dịch. Không kiểm lại, không tra lại mã mỗi lần ghi; chỉ đọc lại khi chính cuộc chat này vừa thêm/sửa tài khoản, hũ.
+
+### 1.2 Tiết kiệm lượt (gói Free hết lượt sau vài câu)
+
+Mỗi lệnh gọi công cụ và mỗi tin hỏi lại đều tốn hạn mức của người dùng (đo 2026-12-19: Claude Free hết lượt sau khoảng 3-6 câu ghi sổ). Giữ mỗi lần ghi **tối đa 4 lệnh gọi công cụ**:
+
+| Lúc | Lệnh | Số lệnh |
+|---|---|---|
+| Đầu cuộc chat, chưa biết sổ | Tìm sổ ([tao_so.md](references/tao_so.md) §1): tìm trong Drive, rồi lệnh đọc gộp §1.1 (dùng luôn làm bước xác minh sổ) | 2 |
+| Mỗi lần ghi | Đọc **phần đuôi** cột Mã GD từ dòng cuối đã biết, vd. `'Giao dịch'!A210:A400` (mã lớn nhất + dòng trống đầu tiên; có người vừa ghi thêm thì vẫn thấy) → ghi một lần cho mọi dòng → một lệnh đọc gộp: các dòng vừa ghi + `'Kiểm tra'!A1:D` | 3 |
+
+- **Gộp nhiều khoản:** người dùng kể nhiều khoản trong một tin ("hôm nay: chợ 300k, xăng 80k, cafe 90k") thì làm **một** bảng xem trước và **một** lệnh ghi. Sau lần ghi đầu tiên của cuộc chat, nhắc một lần (không lặp): "Mẹo: kể nhiều khoản trong một tin, mình ghi một lần cho đỡ tốn lượt."
+- **Ghi luôn:** mặc định vẫn xem trước và chờ "ok" (§2 bước 9). Người dùng nói "ghi luôn", "khỏi hỏi", "không cần xác nhận" thì từ đó tới hết cuộc chat, khoản nào **đủ thông tin và không mơ hồ** được ghi ngay không cần chờ "ok". Sau khi ghi vẫn báo lại dòng đã ghi (Mã GD + tóm tắt) để người dùng sửa nếu sai. Vẫn **phải hỏi** khi: thiếu hũ/tài khoản/khoản vay/tài sản, cần tạo mã mới (tài khoản, tài sản, khoản vay mới), Trả nợ/Thu nợ chưa rõ gốc + lãi, Bán tài sản, Điều chỉnh, số tiền ≥ 50 triệu, hoặc khớp tên không chắc.
+- Không đọc metadata file, không đọc lại tab đã có trong lệnh đọc gộp, không đọc cả tab Giao dịch chỉ để ghi (cột A là đủ). Trả lời câu hỏi số liệu thì mới đọc thêm vùng cần dùng.
 
 ### Kênh phụ: Claude Code trong repo monyz
 
@@ -98,7 +113,7 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 
 1. **Xác định Loại** (17 loại, §4 spec). Một câu có thể sinh nhiều dòng ("lương về rồi chia hũ" = 1 Thu + n Phân bổ).
 2. **Điền theo quy tắc Từ TK / Đến TK** của Loại đó. Trống nghĩa là tiền ra/vào bên ngoài sổ.
-3. **Tra mã thật** trong tab Tài khoản, Hũ, Tài sản, Khoản vay. Ghi **mã** (vd. `NH_CHINH`), không ghi tên. Khớp tên gần đúng ("thẻ", "Cô Hoa") thì nêu rõ đã hiểu là mã nào.
+3. **Tra mã thật** trong tab Tài khoản, Hũ, Tài sản, Khoản vay (dùng danh sách đã đọc ở §1.1, không đọc lại). Ghi **mã** (vd. `NH_CHINH`), không ghi tên. Khớp tên gần đúng ("thẻ", "Cô Hoa") thì nêu rõ đã hiểu là mã nào.
 4. **Hỏi lại khi thiếu**, gộp thành một câu hỏi ngắn:
    - Phân bổ / Chi: thiếu **hũ**.
    - Mọi loại có tiền đi/đến TK đang theo dõi số dư: thiếu **tài khoản**.
@@ -108,12 +123,12 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 6. **Bán tài sản:** hỏi giá vốn phần bán (Phần gốc); Phần lãi = Số tiền − Phần gốc, được âm.
 7. **Số tiền luôn dương.** Chiều tiền do Loại quyết định. "Âm 2 triệu", "lỗ" không ghi dấu âm.
 8. **Ngày:** "hôm nay/hôm qua/thứ 2" → ngày cụ thể. Khoản thuộc tháng khác (lương tháng 13, thưởng Tết nhận tháng 1) → điền Tháng tính.
-9. **Hiện bảng xem trước** (các cột có giá trị) và **chờ người dùng xác nhận** ("ok", "ghi đi") rồi mới ghi.
+9. **Hiện bảng xem trước** (các cột có giá trị) và **chờ người dùng xác nhận** ("ok", "ghi đi") rồi mới ghi. Ngoại lệ: người dùng đã bật **ghi luôn** (§1.2).
 10. **Ghi:** thêm dòng mới vào dòng trống đầu tiên của tab Giao dịch (update values, không append) theo [mapping_giao_dich.md §5](references/mapping_giao_dich.md#5-ghi-qua-connector-google-sheets):
     - `Mã GD`: đọc lại cột Mã GD **ngay trước khi ghi**, lấy mã lớn nhất + 1, dạng `G` + 6 chữ số (`G000085` → `G000086`; nhiều dòng thì tăng dần);
     - `Nguồn nhập = AI`; `Tạo lúc` = thời điểm ghi (`YYYY-MM-DD HH:MM:SS`, giờ Việt Nam);
     - số gửi dạng số, ngày dạng `YYYY-MM-DD`, ô không dùng để trống, không ghi công thức.
-11. **Sau khi ghi:** đọc lại dòng vừa ghi để chắc đã vào đúng cột, rồi đọc tab `Kiểm tra` (`B1` = số dòng lỗi): dòng mới có lỗi thì báo và đề nghị sửa ngay. Báo số dư/dư nợ bị ảnh hưởng (vd. "dư nợ Cô Hoa còn 8.000.000 đ"). Thêm cảnh báo nếu chạm ngưỡng, vd. chi vượt kế hoạch hũ tháng.
+11. **Sau khi ghi:** **một** lệnh đọc gộp các dòng vừa ghi + tab `Kiểm tra` (`B1` = số dòng lỗi) để chắc đã vào đúng cột: dòng mới có lỗi thì báo và đề nghị sửa ngay. Báo số dư/dư nợ bị ảnh hưởng (vd. "dư nợ Cô Hoa còn 8.000.000 đ"). Thêm cảnh báo nếu chạm ngưỡng, vd. chi vượt kế hoạch hũ tháng.
 
 **Cập nhật giá trị tài sản** ("vàng giờ 14 triệu/chỉ", "căn hộ khoảng 1,1 tỷ"): **thêm dòng mới** ở tab Định giá với Ngày = hôm nay, Nguồn = Tay, Ghi chú = "qua AI". **Không sửa dòng định giá cũ** (giữ lịch sử).
 
