@@ -5,7 +5,7 @@ description: Sổ tài chính cá nhân/gia đình monyz trên Google Sheets. D�
 
 # monyz: ghi sổ và tư vấn tài chính trên Google Sheets
 
-skill_version: 0.1.0 · hiểu sổ tới cấu trúc 2 (`schema_version`, xem [schema.md](references/schema.md))
+skill_version: 0.2.0 · hiểu sổ tới cấu trúc 2 (`schema_version`, xem [schema.md](references/schema.md))
 
 Mỗi file Google Sheets là **một sổ** (một người hoặc một hộ). Tên sổ nằm ở tab `Cài đặt` → khoá `Tên sổ`.
 Người dùng thường không biết kỹ thuật: nói tiếng Việt đời thường, tránh thuật ngữ, số tiền viết dạng `13.375.000 đ` hoặc `13,4 triệu`.
