@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://monyz.logidata.vn/sitemap.xml
