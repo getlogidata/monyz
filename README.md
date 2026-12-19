@@ -62,7 +62,7 @@ bash apps_script/push.sh library  # push the library (maintainers, clasp)
 
 Never commit real financial data: `data/`, `input/` and `*.local.txt` are git-ignored.
 
-License: [MIT](LICENSE).
+License: source code is [MIT](LICENSE). The monyz name, logo and character are trademarks of Logidata, not covered by MIT: see [TRADEMARKS.md](TRADEMARKS.md). The website content in `site/` is © Logidata, all rights reserved ([site/LICENSE.md](site/LICENSE.md)).
 
 ---
 
@@ -109,4 +109,4 @@ Dán link GitHub vào chat ("cài skill này: …") không cài được trên C
 
 Lệnh như phần tiếng Anh ở trên. **Không bao giờ commit dữ liệu tài chính thật**: `data/`, `input/`, `*.local.txt` đã nằm trong `.gitignore`. Muốn so báo cáo trên sổ thật của mình, đặt CSV vào `data/<tên sổ>/`, `tests/test_reports.js` sẽ tự chạy thêm.
 
-Giấy phép: [MIT](LICENSE).
+Giấy phép: mã nguồn theo [MIT](LICENSE). Tên, logo và hình nhân vật monyz là thương hiệu của Logidata, không thuộc giấy phép MIT: xem [TRADEMARKS.md](TRADEMARKS.md). Nội dung trang web trong `site/` © Logidata, giữ mọi quyền ([site/LICENSE.md](site/LICENSE.md)).
