@@ -102,7 +102,7 @@ tr.total td{font-weight:var(--mz-font-weight-bold);border-bottom:0}
 
 /* Dải các bước */
 .steps{counter-reset:s;display:grid;gap:var(--mz-s-5);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.step{position:relative;padding-top:var(--mz-s-6)}
+.step{position:relative;padding-top:52px}
 .step::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:36px;height:36px;border-radius:50%;background:var(--mz-c-gold-400);color:var(--mz-c-ink);font-weight:var(--mz-font-weight-bold);display:grid;place-items:center}
 .month{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--mz-s-4)}
 @media (max-width:860px){.month{grid-template-columns:1fr}}
