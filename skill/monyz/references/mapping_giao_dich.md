@@ -91,3 +91,38 @@ Sau khi ghi: "Đã ghi G000086. Dư nợ gốc V01 còn 75.000.000 đ (78.000.00
 - [ ] Phân bổ/Chi có Hũ; Trả nợ/Thu nợ/Bán có Phần gốc + Phần lãi = Số tiền.
 - [ ] Mã tài sản / mã khoản vay đã tồn tại.
 - [ ] Không trùng: tìm giao dịch cùng ngày, cùng loại, cùng số tiền; có thì hỏi "đã ghi rồi phải không?".
+
+## 5. Ghi qua connector Google Sheets
+
+Ghi qua connector (API) thì `onEdit` của Apps Script **không chạy** và danh sách chọn **không chặn** giá trị sai. Skill tự làm phần Apps Script vẫn làm khi gõ tay:
+
+**Trước khi ghi**
+
+1. Đã qua bước kiểm sổ đầu phiên (SKILL.md §1.1).
+2. Đọc **dòng 1** tab Giao dịch để biết vị trí từng cột (theo tên tiêu đề, không giả định thứ tự).
+3. Đọc **ngay trước khi ghi** toàn bộ cột `Mã GD` (đọc lại, không dùng số đã đọc từ đầu cuộc chat: người khác có thể vừa ghi thêm). Lấy số lớn nhất trong các mã dạng `G` + chữ số, bỏ qua ô trống và mã khác dạng.
+4. Mã mới = số lớn nhất + 1, viết `G` + 6 chữ số, đệm số 0 bên trái: `G000085` → `G000086`; cột trống → `G000001`. Ghi n dòng một lần thì tăng dần `G000086`, `G000087`, … theo đúng thứ tự dòng.
+
+**Giá trị từng ô**
+
+| Cột / kiểu | Gửi lên như thế nào |
+|---|---|
+| `Mã GD` | Chuỗi mã mới ở bước 4 |
+| `Tạo lúc` | Thời điểm ghi, giờ Việt Nam, chuỗi `YYYY-MM-DD HH:MM:SS` |
+| `Nguồn nhập` | `AI` |
+| Số tiền, Số lượng, Phần gốc, Phần lãi… | **Số** (kiểu number của JSON), không dấu chấm/phẩy ngăn nghìn, không gửi chuỗi `"3.000.000"` hay `"0.4"` (sổ tiếng Việt sẽ hiểu thành chữ) |
+| Ngày, Tháng tính | Chuỗi `YYYY-MM-DD` (Tháng tính: ngày mùng 1, vd. `2026-12-01`) |
+| Ô đánh dấu | `TRUE` / `FALSE` |
+| Ô không dùng | Chuỗi rỗng `""` |
+| Công thức | **Không ghi** công thức vào sổ |
+
+Chế độ nhập giá trị: `USER_ENTERED` (để ngày được hiểu là ngày). Thêm dòng vào ngay dưới dòng có dữ liệu cuối cùng (append), không ghi đè dòng có sẵn.
+
+**Sau khi ghi**
+
+1. Đọc lại các dòng vừa ghi: đúng cột, Số tiền là số (không bị thành chữ), Ngày là ngày.
+2. Đọc `'Kiểm tra'!A1:D` (`B1` = số dòng lỗi; bảng `Tab | Dòng | Mã | Lỗi` từ dòng 5).
+   - Có dòng lỗi mang **Mã GD vừa ghi** → báo người dùng đúng lỗi, đề nghị sửa ngay đúng ô đó (nêu giá trị cũ → mới, chờ xác nhận). Không xoá dòng khi chưa được đồng ý.
+   - Lỗi thuộc dòng cũ (có từ trước) → chỉ nhắc một câu, không tự sửa.
+   - Không có lỗi của dòng mới → báo đã ghi kèm Mã GD (vd. "Đã ghi G000086, G000087. Đâu vào đấy rồi nha.").
+3. Sổ chưa có tab Kiểm tra (cấu trúc 1) → tự rà lại theo §4 và đề nghị nâng cấp sổ.

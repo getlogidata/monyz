@@ -105,12 +105,11 @@ Quy trình (chi tiết và ví dụ 17 loại ở [mapping_giao_dich.md](referen
 7. **Số tiền luôn dương.** Chiều tiền do Loại quyết định. "Âm 2 triệu", "lỗ" không ghi dấu âm.
 8. **Ngày:** "hôm nay/hôm qua/thứ 2" → ngày cụ thể. Khoản thuộc tháng khác (lương tháng 13, thưởng Tết nhận tháng 1) → điền Tháng tính.
 9. **Hiện bảng xem trước** (các cột có giá trị) và **chờ người dùng xác nhận** ("ok", "ghi đi") rồi mới ghi.
-10. **Ghi:** thêm dòng mới cuối tab Giao dịch:
-    - `Mã GD`: mã kế tiếp sau mã lớn nhất đang có (vd. `G000085` → `G000086`);
-    - `Nguồn nhập = AI`;
-    - `Tạo lúc` = thời điểm ghi;
-    - ô không dùng để trống.
-11. **Sau khi ghi:** đọc lại dòng vừa ghi để chắc đã vào đúng cột. Báo số dư/dư nợ bị ảnh hưởng (vd. "dư nợ Cô Hoa còn 8.000.000 đ"). Thêm cảnh báo nếu chạm ngưỡng, vd. chi vượt kế hoạch hũ tháng.
+10. **Ghi:** thêm dòng mới cuối tab Giao dịch theo [mapping_giao_dich.md §5](references/mapping_giao_dich.md#5-ghi-qua-connector-google-sheets):
+    - `Mã GD`: đọc lại cột Mã GD **ngay trước khi ghi**, lấy mã lớn nhất + 1, dạng `G` + 6 chữ số (`G000085` → `G000086`; nhiều dòng thì tăng dần);
+    - `Nguồn nhập = AI`; `Tạo lúc` = thời điểm ghi (`YYYY-MM-DD HH:MM:SS`, giờ Việt Nam);
+    - số gửi dạng số, ngày dạng `YYYY-MM-DD`, ô không dùng để trống, không ghi công thức.
+11. **Sau khi ghi:** đọc lại dòng vừa ghi để chắc đã vào đúng cột, rồi đọc tab `Kiểm tra` (`B1` = số dòng lỗi): dòng mới có lỗi thì báo và đề nghị sửa ngay. Báo số dư/dư nợ bị ảnh hưởng (vd. "dư nợ Cô Hoa còn 8.000.000 đ"). Thêm cảnh báo nếu chạm ngưỡng, vd. chi vượt kế hoạch hũ tháng.
 
 **Cập nhật giá trị tài sản** ("vàng giờ 14 triệu/chỉ", "căn hộ khoảng 1,1 tỷ"): **thêm dòng mới** ở tab Định giá với Ngày = hôm nay, Nguồn = Tay, Ghi chú = "qua AI". **Không sửa dòng định giá cũ** (giữ lịch sử).
 
