@@ -118,7 +118,7 @@ tr.total td{font-weight:var(--mz-font-weight-bold);border-bottom:0}
 .toc a:hover{border-color:var(--mz-c-teal-600)}
 .doc h2{margin-top:var(--mz-s-7);scroll-margin-top:84px}
 .doc h3{margin-top:var(--mz-s-5);scroll-margin-top:84px}
-.pagehead{padding:var(--mz-s-7) 0 var(--mz-s-5)}
+.pagehead{padding-top:var(--mz-s-7);padding-bottom:var(--mz-s-5)}
 .pagehead .figure-char{width:110px}
 
 /* Hỏi đáp */
@@ -137,3 +137,13 @@ details>div p:last-child{margin-bottom:0}
 .foot .tag{font-weight:var(--mz-font-weight-semibold);margin:var(--mz-s-3) 0}
 .foot ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:var(--mz-s-4);margin:var(--mz-s-3) 0}
 .foot .disc{opacity:.85;font-style:italic;max-width:640px;margin-top:var(--mz-s-4)}
+
+/* Thẻ có link: bấm cả thẻ */
+.card{position:relative}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--mz-r-lg)}
+.card:has(h3 a):hover{border-color:var(--mz-c-teal-600)}
+.card h3 a:focus-visible{outline:none}
+.card:has(h3 a:focus-visible){outline:3px solid var(--mz-c-gold-600);outline-offset:2px}
+.msg ul{margin:6px 0;padding-left:1.1em}
+.msg .table-wrap{margin:6px 0}
