@@ -62,7 +62,8 @@ bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho m�
 | 11 | 0.6.2 | 2 | Đi vay không bắt buộc Đến TK (dư nợ đầu kì, vay trả thẳng bên bán) |
 | 12 | 0.6.3 | 2 | Dashboard: khung 12 tháng kết thúc ở tháng cuối có số liệu (sổ ngừng ghi vẫn xem được) |
 | 13 | 0.6.4 | 2 | Công thức Dashboard + Kiểm tra không bị dời khi AI append vào tab trống (`colRange_`, T330). |
-| 14 | 0.7.0 | 2 | Mascot monyz: tab Dashboard (ảnh trong ô, tư thế theo cảnh báo), hộp thoại sau Cài đặt / Cập nhật báo cáo, đầu trang Dashboard HTML; màu thương hiệu, menu 🌱, nút Chép link (P29). **Template gốc + Web App chung + 4 bản sao đang ở bản này** |
+| 14 | 0.7.0 | 2 | Mascot monyz: tab Dashboard (ảnh trong ô, tư thế theo cảnh báo), hộp thoại sau Cài đặt / Cập nhật báo cáo, đầu trang Dashboard HTML; màu thương hiệu, menu 🌱, nút Chép link (P29). |
+| 15 | 0.7.1 | 2 | Nâng cấp / Cài đặt sổ bố cục Dashboard cũ: dọn phần dưới dòng 24 + biểu đồ cũ còn sót, tự Cập nhật báo cáo để vẽ lại (T343). **Template gốc + Web App chung + 4 bản sao đang ở bản này** |
 
 Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
 
