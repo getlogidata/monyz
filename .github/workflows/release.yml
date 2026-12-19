@@ -28,8 +28,10 @@ jobs:
           node tests/test_reports.js
           node tests/test_parse_money.js
           node tests/test_formulas.js
+          node tests/test_brand.js
           python samples/check_samples.py
           python scripts/gen_schema_ref.py --check
+          python scripts/gen_mascot_gs.py --check
 
       - name: Tag khớp skill_version
         run: |
