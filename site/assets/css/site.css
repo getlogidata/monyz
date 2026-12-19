@@ -159,7 +159,7 @@ details>div p:last-child{margin-bottom:0}
 .belief b{font-weight:var(--mz-font-weight-bold)}
 .intro-char{margin:auto;width:min(320px,80%)}
 @media (max-width:860px){
-  section:has(.intro){padding:var(--mz-s-6) 0}
+  section:has(.intro){padding:var(--mz-s-5) 0}
   .intro{gap:var(--mz-s-3)}
   .intro{position:relative}
   .intro-char{position:absolute;top:-14px;right:var(--mz-s-5);width:76px;margin:0}
