@@ -26,7 +26,7 @@ jobs:
       - name: Test
         run: |
           node tests/test_reports.js
-          node tests/test_quick_entry.js
+          node tests/test_parse_money.js
           node tests/test_formulas.js
           python samples/check_samples.py
           python scripts/gen_schema_ref.py --check

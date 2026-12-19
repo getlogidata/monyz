@@ -40,26 +40,8 @@ function dashboardData(id) {
   return monyz.dashboardData(id);
 }
 
-function monyzQuickEntry() {
-  var url = null;
-  try { url = ScriptApp.getService().getUrl(); } catch (e) {}
-  monyz.quickEntryFromMenu(url);
-}
-
-// --- Nhập nhanh (T216): Web App + các hàm trang gọi qua google.script.run (chỉ gọi được hàm của file này)
+// --- Web App của chính file (ít dùng: Web App chung của thư viện mới là đường chính)
 
 function doGet(e) {
   return monyz.dashboardPage();
-}
-
-function qeBootstrap() {
-  return monyz.qeBootstrap();
-}
-
-function qeSubmit(p) {
-  return monyz.qeSubmit(p);
-}
-
-function qeUndo(u) {
-  return monyz.qeUndo(u);
 }

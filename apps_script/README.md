@@ -58,26 +58,34 @@ bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho m�
 
 Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
 
-## Menu monyz (thư viện 0.3.0)
+## Menu monyz
 
 - **Cài đặt / cập nhật cấu trúc sổ** (`Setup.gs`, T213): tạo 10 tab theo spec v1.2, cột, định dạng, dropdown, danh mục mặc định, khoá dòng tiêu đề (chế độ cảnh báo), ghi `monyz_schema_version` vào developer metadata và khoá `schema_version` ở tab Cài đặt (T293). Dựng lại tab **Kiểm tra** (T291): một công thức mảng đánh dấu dòng Giao dịch sai (thiếu ngày/mã, số tiền ≤ 0, loại sai, thiếu trường bắt buộc theo loại, mã TK/hũ/tài sản/khoản vay chưa khai, gốc + lãi ≠ số tiền, trùng Mã GD) và Mục tiêu phân bổ tổng ≠ 100%; `B1` = số dòng lỗi. Cùng quy tắc với `checkData()` nhưng không cần Apps Script, nên bắt được cả dòng AI ghi qua API. Dựng **vùng số chính** dòng 1–24 tab Dashboard (T290, `dbEnsureFormulaZone_`): tài sản ròng, tổng tài sản, dư nợ, D/E, vốn chủ đầu tư, dự phòng đủ mấy tháng, số dòng lỗi + bảng Số dư tài khoản / Dư nợ đang vay, toàn bằng công thức (cùng logic `rpTotals_`/`dbModel_`, bảng tính phụ cột T trở đi). "Cập nhật báo cáo" chỉ ghi thẻ tháng + biểu đồ từ dòng 25. Kiểm cú pháp: `node tests/test_formulas.js`. Chạy lại được: chỉ thêm tab/cột thiếu, không điền mặc định lần hai. File mới được đặt locale `vi_VN`, múi giờ Asia/Ho_Chi_Minh. Mất khoảng 30-40 giây.
-- **Xem dashboard** (`Dashboard.gs` + `DashboardPage.html`, T310): trang HTML tính lúc mở từ dữ liệu mới nhất (`computeReports` → `dbPageModel_`), không ghi gì vào sổ: KPI, chọn tháng, hũ so với kế hoạch (bấm hũ xem chi tiết), tài sản ròng 12 tháng, tháp tài sản, dư nợ, kì vay / đáo hạn 60 ngày tới, cảnh báo + số dòng lỗi tab Kiểm tra. Menu mở hộp thoại trong Sheets; Web App chung `MONYZ_WEBAPP_URL?id=<mã sổ>` mở cùng trang trên điện thoại (`?page=nhap` = trang nhập nhanh cũ, bỏ ở T292).
+- **Xem dashboard** (`Dashboard.gs` + `DashboardPage.html`, T310): trang HTML tính lúc mở từ dữ liệu mới nhất (`computeReports` → `dbPageModel_`), không ghi gì vào sổ: KPI, chọn tháng, hũ so với kế hoạch (bấm hũ xem chi tiết), tài sản ròng 12 tháng, tháp tài sản, dư nợ, kì vay / đáo hạn 60 ngày tới, cảnh báo + số dòng lỗi tab Kiểm tra. Menu mở hộp thoại trong Sheets; Web App chung `MONYZ_WEBAPP_URL?id=<mã sổ>` mở cùng trang trên điện thoại.
 - **Kiểm tra dữ liệu**: `checkData()` theo spec §3.4, §4, §3.10.
 - **Nâng cấp cấu trúc dữ liệu** (`Migrate.gs`, T236): chạy các bước trong `MONYZ_MIGRATIONS` từ phiên bản của file lên `MONYZ_SCHEMA_VERSION`, rồi `setup()`. Mở file cũ hơn thư viện thì có toast nhắc.
 - `onEdit`: dòng Giao dịch gõ tay tự có Mã GD kế tiếp, Tạo lúc, Nguồn nhập = Tay; sửa Thành viên ở Cài đặt thì dropdown cột Người cập nhật theo.
 - Lần đầu chạy menu trên một file, chủ file phải tự cấp quyền OAuth.
 
-## Nhập nhanh / Web App điện thoại (T216 phát hành v5; Web App chung T262 phát hành v8)
+## Web App chung: dashboard chỉ xem (T262, T310, T292)
 
-- Mã: `library/QuickEntry.gs` (logic) + `library/QuickEntryPage.html` (trang). Apps Script không cho `.gs` và `.html` trùng tên.
-- 4 mục: **Phân bổ** lương theo Kế hoạch hũ (1 nút, xác nhận 2 chạm, sinh nhiều dòng Phân bổ + tuỳ chọn dòng Thu), **Chi lớn**, **Nợ** (Đi vay → Trả nợ, Cho vay → Thu nợ, tách gốc/lãi), **Giá** (thêm dòng Định giá, Nguồn = Tay). Có nút Hoàn tác trong 15 phút.
-- Ô tiền hiểu `45k`, `1.2tr`, `1tr2`, `2 tỷ`, `1.500.000`; số không rõ nghĩa (`1,5` không đơn vị) bị từ chối, không đoán.
-- Dòng ghi có Mã GD kế tiếp, Tạo lúc, Nguồn nhập = Web App (Web App không kích hoạt onEdit).
-- **Web App chung (T262):** chính thư viện được triển khai một lần (`library/appsscript.json` có `webapp: executeAs USER_ACCESSING, access ANYONE`). Link một sổ = `MONYZ_WEBAPP_URL` (Version.gs) + `?id=<mã file>`; trang gửi lại mã file ở mọi lượt gọi, server `SpreadsheetApp.openById`. Ai mở link chạy bằng quyền Google của chính họ: chỉ ghi được vào file họ có quyền sửa. Người dùng không phải tự triển khai gì; lần đầu mở phải cấp quyền (màn "Google chưa xác minh"; app chưa xác minh tối đa 100 người dùng).
+- Mã: `library/WebApp.gs` (`doGet`, mở sổ theo `?id=`, tiện ích dùng chung) + `library/Dashboard.gs` + `library/DashboardPage.html`.
+- Chính thư viện được triển khai một lần (`library/appsscript.json` có `webapp: executeAs USER_ACCESSING, access ANYONE`).
+  Link một sổ = `MONYZ_WEBAPP_URL` (Version.gs) + `?id=<mã file>`; server `SpreadsheetApp.openById`. Ai mở link chạy bằng
+  quyền Google của chính họ: chỉ xem được file họ có quyền. Lần đầu mở phải cấp quyền (màn "Google chưa xác minh";
+  app chưa xác minh tối đa 100 người dùng). Đây là bước **tuỳ chọn**: không cấp quyền vẫn ghi sổ qua AI và xem số chính
+  bằng công thức ở tab Dashboard.
 - Deployment cố định `AKfycbydaP1I...`. `push.sh release` tự trỏ nó sang version mới; ID/link giữ nguyên.
-- Menu **monyz → Nhập nhanh (mở tab mới)**: hộp thoại nhỏ `window.open` link Web App rồi tự đóng; trình duyệt chặn popup thì còn nút mở tay. Trang có mục "Dùng trên điện thoại" chứa link để thêm ra Màn hình chính.
-- Tương thích ngược: shim (≤ v5) vẫn có `doGet`, `qeBootstrap`, `qeSubmit`, `qeUndo` chuyển tiếp sang thư viện; không có mã file thì dùng file đang mở.
-- Kiểm phần thuần (đọc số tiền, dựng dòng): `node tests/test_quick_entry.js`.
+- **Nhập nhanh đã bỏ (T292):** nhập liệu chỉ qua AI. `QuickEntry.gs` / `QuickEntryPage.html` gỡ khỏi thư viện (còn trong
+  lịch sử git, bản phát hành cuối có nhập nhanh là version 8). Hàm cũ `quickEntryPage`, `quickEntryFromMenu` trỏ sang
+  dashboard; `qeBootstrap`, `qeSubmit`, `qeUndo` báo lỗi "đã bỏ", để shim đời cũ không vỡ khi bản sao lên thư viện mới.
+- **Quyền chỉ đọc (xét ở T292, chưa làm):** màn cấp quyền vẫn ghi "xem, sửa, xoá" bảng tính, vì Web App chung chính là
+  project thư viện và Apps Script tự suy phạm vi từ toàn bộ mã (có Setup, Migrate, Cập nhật báo cáo ghi vào sổ). Muốn
+  màn cấp quyền chỉ ghi "xem": tạo một project standalone riêng "monyz - xem" chỉ gọi thư viện, `appsscript.json` khai
+  `oauthScopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"]` (khai rõ thì Apps Script không tự suy thêm),
+  triển khai Web App từ project đó rồi đổi `MONYZ_WEBAPP_URL`. Đổi link nghĩa là người đã thêm ra màn hình chính phải
+  thêm lại, nên nên làm trước khi có nhiều người dùng.
+- Kiểm: `node tests/test_reports.js` (phần trang dashboard), `node tests/test_parse_money.js` (ô "Giá trị mới").
 
 ## Báo cáo (T214, chưa phát hành: chỉ ở thư viện HEAD + file DEV)
 

@@ -5,7 +5,7 @@
  */
 
 /** Phiên bản mã thư viện (semver). Tăng khi tạo version mới bằng `clasp version`. */
-var MONYZ_VERSION = '0.5.0';
+var MONYZ_VERSION = '0.6.0';
 
 /**
  * Phiên bản cấu trúc dữ liệu mà thư viện này hiểu (spec data_model.md v1.2).
@@ -14,8 +14,8 @@ var MONYZ_VERSION = '0.5.0';
 var MONYZ_SCHEMA_VERSION = 2;
 
 /**
- * Web App nhập nhanh chung (T262): chính thư viện này triển khai một lần (chạy bằng quyền người mở, ai có
- * tài khoản Google cũng mở được, chỉ ghi được vào file họ có quyền sửa). Link một sổ = URL này + '?id=<mã file>'.
+ * Web App chung (T262; từ T310 là dashboard chỉ xem): chính thư viện này triển khai một lần (chạy bằng quyền người mở,
+ * ai có tài khoản Google cũng mở được, chỉ xem được file họ có quyền). Link một sổ = URL này + '?id=<mã file>'.
  * Mỗi lần release, push.sh trỏ deployment này sang version mới (ID giữ nguyên). '' = chưa triển khai.
  */
 var MONYZ_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbydaP1IxBRUUP7EYSG8lJrJ0FWoOGPPtuMnlj6bjdUJ2D1NFOtSzxzqHd-CtgZfbiwX/exec';
@@ -33,7 +33,6 @@ function onOpen(e) {
   SpreadsheetApp.getUi()
     .createMenu('monyz')
     .addItem('Xem dashboard', 'monyzDashboard')
-    .addItem('Nhập nhanh (mở tab mới)', 'monyzQuickEntry')
     .addItem('Cập nhật báo cáo', 'monyzRefreshReports')
     .addSeparator()
     .addItem('Cài đặt / cập nhật cấu trúc sổ', 'monyzSetup')

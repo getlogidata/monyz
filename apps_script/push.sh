@@ -67,7 +67,7 @@ case "${1:-}" in
     desc="${2:?cần mô tả version}"
     (cd "$HERE/library" && clasp push -f && clasp version "$desc")
     v="$(latest_version)"
-    # Web App nhập nhanh chung (T262): trỏ deployment cố định sang version vừa tạo, link người dùng giữ nguyên.
+    # Web App chung (dashboard, T262/T310): trỏ deployment cố định sang version vừa tạo, link người dùng giữ nguyên.
     webapp_id="$(sed -n "s|^var MONYZ_WEBAPP_URL = 'https://script.google.com/macros/s/\([^/]*\)/exec';|\1|p" "$HERE/library/Version.gs")"
     if [ -n "$webapp_id" ]; then (cd "$HERE/library" && clasp deploy -i "$webapp_id" -V "$v" -d "$desc"); fi
     build_shim template "$v" false
