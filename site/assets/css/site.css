@@ -174,3 +174,6 @@ details>div p:last-child{margin-bottom:0}
   .figure-char{width:88px}
   .card{padding:var(--mz-s-4)}
 }
+.m-head{display:flex;align-items:center;gap:var(--mz-s-3);margin-bottom:var(--mz-s-3)}
+.m-head .kicker{margin:0;font-size:var(--mz-fs-sm)}
+.m-icon{width:64px;height:64px;border-radius:16px;background:var(--mz-c-teal-100);display:grid;place-items:center;flex:none}
