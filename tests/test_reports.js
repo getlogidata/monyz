@@ -126,9 +126,12 @@ function compare(name, dir) {
     for (const k of Object.keys(v)) plain(v[k], at + '.' + k);
   };
   plain(pg, 'model'); n++;
-  assert.strictEqual(pg.months.length, 12); assert.strictEqual(pg.months[11], pg.month); n++;
+  assert.strictEqual(pg.months.length, 12); assert.strictEqual(pg.months[11], pg.data_month || pg.month); n++;
   near(pg.kpi.net_worth, r.totals.net_worth, `${name} trang: tài sản ròng`);
-  near(pg.net_worth[11].net_worth, r.totals.net_worth, `${name} trang: điểm cuối biểu đồ = tài sản ròng hôm nay`);
+  if (pg.months[11] === pg.month) near(pg.net_worth[11].net_worth, r.totals.net_worth, `${name} trang: điểm cuối biểu đồ = tài sản ròng hôm nay`);
+  // sổ ngừng ghi: xem lại một năm sau, khung 12 tháng vẫn kết thúc ở tháng cuối có số liệu
+  { const later = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()); const p2 = ctx.dbPageModel_(computeReports(raw, later), 0);
+    assert.strictEqual(p2.months[11], pg.data_month || pg.month, `${name} trang: sổ ngừng ghi vẫn hiện tháng có số liệu`); assert.ok(Object.keys(p2.jars).length > 0); n++; }
   for (const k of Object.keys(pg.jars)) {
     const g = pg.monthly[k] ? Object.values(pg.monthly[k].groups).reduce((s, x) => s + x, 0) : 0;
     assert.ok(Math.abs(pg.jars[k].reduce((s, j) => s + j.actual, 0) - g) <= pg.jars[k].length + 6, `${name} trang ${k}: Σ hũ thực tế = Σ nhóm`); n++;

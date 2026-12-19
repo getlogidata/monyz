@@ -348,9 +348,11 @@ function dbPageModel_(r, checkErrors) {
   var ymStr = function (ym) { return Math.floor(ym / 100) + '-' + ('0' + (ym % 100)).slice(-2); };
   var base = dbModel_(r);
 
-  // 12 tháng gần nhất tính tới tháng này (đủ cả tháng trống để biểu đồ liền mạch)
+  // 12 tháng tính tới tháng gần nhất có số liệu (tháng này nếu đã có; sổ bỏ ghi vài tháng thì lùi về tháng cuối có
+  // số liệu để bộ lọc tháng + hũ không trống), đủ cả tháng trống ở giữa để biểu đồ liền mạch. KPI vẫn tính tới hôm nay.
+  var end = base.month || cur;
   var months = [];
-  for (var m = cur, i = 0; i < DB_PAGE_MONTHS; i++, m = dbPrevMonth_(m)) months.unshift(m);
+  for (var m = end, i = 0; i < DB_PAGE_MONTHS; i++, m = dbPrevMonth_(m)) months.unshift(m);
 
   var monthly = {};
   months.forEach(function (ym) {

@@ -64,7 +64,9 @@ Cần tài khoản sở hữu thư viện, đã `clasp login`. Làm sau mỗi l�
 4. Đổi tên file thành `monyz - Sổ mới`. Xoá các tab báo cáo (BC ...) nếu có. Chia sẻ "Bất kỳ ai có đường liên kết: Người
    xem" (cùng với thư viện). Điền mã file vào `skill/monyz/references/migrations.md` §4 (và `tao_so.md` khi có).
 
-**Sổ demo `monyz - Sổ demo`** (dữ liệu trong thư mục này):
+**Sổ demo `monyz - Sổ demo`** (dữ liệu trong thư mục này). Bản 2026-12-19 dựng bằng `copy_file` của connector Drive từ
+template rồi ghi 10 tab qua connector Sheets (`values.update`, USER_ENTERED; số gửi dạng số, ngày `YYYY-MM-DD`): Kiểm tra
+0 lỗi, tài sản ròng khớp `monyz_ref.py`. Cách dưới (DevLoader qua clasp) vẫn dùng được:
 
 1. Mở template → Tệp → Tạo bản sao, đặt tên `monyz - Sổ demo`.
 2. Đăng ký bản sao để đẩy shim nạp dữ liệu: `bash apps_script/push.sh register demo <SCRIPT_ID>`, rồi

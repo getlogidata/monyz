@@ -147,7 +147,7 @@ function render(data) {
     $('msg').innerHTML = '<div class="note err">Sổ có ' + D.check_errors + ' dòng sai (tab Kiểm tra). Số bên dưới có thể chưa đúng cho tới khi sửa.' +
       (D.sheet_url ? ' <a href="' + esc(D.sheet_url) + '" target="_blank">Mở sổ</a>' : '') + '</div>';
   }
-  if (!MONTH || D.months.indexOf(MONTH) < 0) MONTH = D.monthly[D.month] ? D.month : (D.data_month || D.month);
+  if (!MONTH || D.months.indexOf(MONTH) < 0) MONTH = D.months[D.months.length - 1];
   renderKpis(); renderMonths(); renderMonth(); renderNetWorth(); renderTiers(); renderDebts(); renderUpcoming(); renderAlerts();
   if (PHONE_URL && document.body.className === 'dialog') { $('phone').style.display = ''; $('phoneurl').value = PHONE_URL; }
   $('main').style.display = '';
@@ -240,7 +240,7 @@ function renderNetWorth() {
   var show = function (i) {
     var p = pts[i];
     $('nwdot').setAttribute('cx', x(i)); $('nwdot').setAttribute('cy', y(p.net_worth || 0));
-    $('nwtip').innerHTML = (i === pts.length - 1 ? 'Hôm nay' : 'Cuối tháng ' + mLabel(p.month)) + ': <b>' + full(p.net_worth) +
+    $('nwtip').innerHTML = (i === pts.length - 1 && p.month === D.month ? 'Hôm nay' : 'Cuối tháng ' + mLabel(p.month)) + ': <b>' + full(p.net_worth) +
       '</b> · tài sản ' + short(p.assets) + ' · nợ ' + short(p.debt);
   };
   var pick = function (ev) {

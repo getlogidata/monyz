@@ -9,13 +9,15 @@ File này chỉ chứa ID dự án, không chứa dữ liệu tài chính.
 |---|---|---|---|
 | Thư viện | monyz - thư viện | `1yjcu5O7ygGH8tV73REM2idyW6Gwj4Qr1qvaCFF8XJaMKOQi5wQmEPrM7` | (standalone) |
 | File dev | monyz - DEV | `1La3gd5WkRTVHAa9hhNYgS1FDIsk3pufp6zf5QXt7BQCMAHtKbZbBfjWS` | `1IZqIriqouOPvmIN4gmmETVrLmElf-MSH9m75calxLu8` |
-| Template gốc | monyz - Template gốc | `1Ffag8kPTR2f9ADyj0kBwhp-fd02nicZqgyQMLe00ZwcOlUp8VhMs4WtI` | `1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk` |
+| Template gốc | monyz - Sổ mới | `1Ffag8kPTR2f9ADyj0kBwhp-fd02nicZqgyQMLe00ZwcOlUp8VhMs4WtI` | `1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk` |
 
 Liên kết:
 - Thư viện: https://script.google.com/d/1yjcu5O7ygGH8tV73REM2idyW6Gwj4Qr1qvaCFF8XJaMKOQi5wQmEPrM7/edit
 - File dev: https://docs.google.com/spreadsheets/d/1IZqIriqouOPvmIN4gmmETVrLmElf-MSH9m75calxLu8/edit
 - Template gốc: https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/edit
-- Link chia sẻ cho người dùng, khi template sẵn sàng (T222): https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/copy
+- Link chia sẻ cho người dùng (tự tạo bản sao): https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/copy
+- Sổ demo `monyz - Sổ demo` (dữ liệu `samples/`, chỉ để xem): https://docs.google.com/spreadsheets/d/1kM3-wJnmc8kRz0NgVrInSOEUfzkYvKx_a1KruUado9A/edit ·
+  dashboard: `MONYZ_WEBAPP_URL?id=1kM3-wJnmc8kRz0NgVrInSOEUfzkYvKx_a1KruUado9A`
 
 ## Cấu trúc thư mục
 
@@ -57,7 +59,8 @@ bash apps_script/push.sh copies <version>   # đẩy shim + ghim version cho m�
 | 8 | 0.5.0 | 1 | Web App nhập nhanh chung (`?id=`) + menu mở tab mới (T262). Bản cuối còn nhập nhanh |
 | 9 | 0.6.0 | 2 | Dashboard HTML (T310), bỏ nhập nhanh (T292), tab Kiểm tra + số chính Dashboard bằng công thức (T290/T291), `schema_version` ở Cài đặt (T293) |
 | 10 | 0.6.1 | 2 | Sắp xếp tab theo mức hay dùng; sửa `#ERROR!` công thức ở sổ vi_VN (`setFormulasEn_`). |
-| 11 | 0.6.2 | 2 | Đi vay không bắt buộc Đến TK (dư nợ đầu kì, vay trả thẳng bên bán). **Template gốc + Web App chung đang ở bản này** |
+| 11 | 0.6.2 | 2 | Đi vay không bắt buộc Đến TK (dư nợ đầu kì, vay trả thẳng bên bán) |
+| 12 | 0.6.3 | 2 | Dashboard: khung 12 tháng kết thúc ở tháng cuối có số liệu (sổ ngừng ghi vẫn xem được). **Template gốc + Web App chung đang ở bản này** |
 
 Quy trình phát hành đầy đủ: [docs/release.md](../docs/release.md).
 

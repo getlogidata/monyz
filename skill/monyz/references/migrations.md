@@ -56,7 +56,8 @@ Cấu trúc 1 → 2 **không đổi cột** của các tab dữ liệu, nên ghi
 | | |
 |---|---|
 | Tên | `monyz - Sổ mới` |
-| Mã file (spreadsheetId) | `TEMPLATE_ID_CHUA_CO` (điền khi phát hành template) |
+| Mã file (spreadsheetId) | `1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk` |
+| Link tự tạo bản sao | https://docs.google.com/spreadsheets/d/1zK1tosIIZ6wZqA_LLifjUekGRk73VG21WfHveEmiRTk/copy |
 | Cấu trúc | 2 |
 
 Template phải chia sẻ "Bất kỳ ai có đường liên kết: Người xem" thì lệnh chép tab mới chạy được từ tài khoản người dùng.
