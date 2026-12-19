@@ -380,6 +380,11 @@ def build_mascot_pngs(size=256):
             pg.wait_for_timeout(150)
             pg.screenshot(path=str(HERE / f"monyz-{e}.png"), omit_background=True)
         b.close()
+    # nén còn 64 màu (~4 KB/ảnh): thư viện Apps Script nhúng base64 các PNG này (scripts/gen_mascot_gs.py)
+    from PIL import Image
+    for e in EXPRESSIONS:
+        f = HERE / f"monyz-{e}.png"
+        Image.open(f).quantize(64, method=Image.Quantize.FASTOCTREE).save(f, optimize=True)
 
 
 if __name__ == "__main__":

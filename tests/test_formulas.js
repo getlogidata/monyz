@@ -50,7 +50,8 @@ for (const [cell, f] of Object.entries(db)) { balanced('Dashboard!' + cell, f); 
 // Nhân vật monyz (P29): đủ 4 tư thế, ảnh lấy theo U14, cùng thứ tự ưu tiên với mascotPose_
 for (const p of ctx.MONYZ_POSES) assert.ok(db.U14.includes('"' + p + '"'), 'U14 thiếu tư thế ' + p);
 assert.ok(db.U14.indexOf('"chao"') < db.U14.indexOf('"nghi"') && db.U14.indexOf('"nghi"') < db.U14.indexOf('"nhac"'));
-assert.ok(db.H1.startsWith('=IMAGE("' + ctx.MONYZ_ASSET_BASE) && db.H1.includes('&U14&'));
+assert.ok(!/IMAGE\(|https?:/i.test(Object.values(db).join('')), 'không gọi URL ngoài (Google cảnh báo external data)');
+assert.ok(db.H1.includes('U16:U19') && db.H1.includes('U14'));
 assert.ok(db.A3.includes('Kiểm tra') && !/undefined|null/.test(db.U14 + db.A3)); n += 4;
 // Biến LET trùng tên hàm (không phân biệt hoa thường) làm Sheets báo "Invalid call to non-function"
 for (const [cell, f] of Object.entries(db)) {

@@ -1,4 +1,4 @@
-"""Sinh apps_script/library/MascotSvg.gs từ SVG nhân vật trong site/assets/brand (nguồn: make_brand.py).
+"""Sinh apps_script/library/MascotSvg.gs từ SVG + PNG nhân vật trong site/assets/brand (nguồn: make_brand.py).
 
     python scripts/gen_mascot_gs.py           # ghi lại file
     python scripts/gen_mascot_gs.py --check   # chỉ kiểm file đang khớp SVG (thoát 1 nếu lệch)
@@ -6,6 +6,7 @@
 Hộp thoại và Dashboard HTML nhúng thẳng SVG này nên không phụ thuộc mạng. Không sửa tay MascotSvg.gs.
 """
 
+import base64
 import json
 import re
 import sys
@@ -27,9 +28,14 @@ def svg_for(pose):
 
 def render():
     body = ",\n".join(f"  {p}: {json.dumps(svg_for(p), ensure_ascii=False)}" for p in POSES)
-    return ("// Sinh bởi scripts/gen_mascot_gs.py từ site/assets/brand/monyz-*.svg. Không sửa tay.\n"
+    png = ",\n".join(f"  {p}: \"data:image/png;base64,{base64.b64encode((BRAND / f'monyz-{p}.png').read_bytes()).decode()}\""
+                     for p in POSES)
+    return ("// Sinh bởi scripts/gen_mascot_gs.py từ site/assets/brand/monyz-*.svg / .png. Không sửa tay.\n"
             "// SVG nhân vật monyz cho hộp thoại và Dashboard HTML (nhúng thẳng, không tải mạng).\n"
-            f"var MONYZ_MASCOT_SVG = {{\n{body}\n}};\n")
+            f"var MONYZ_MASCOT_SVG = {{\n{body}\n}};\n\n"
+            "// PNG (data URL) cho ảnh trong ô tab Dashboard: lưu trong sổ, không gọi URL ngoài\n"
+            "// (=IMAGE(url) làm Google hiện cảnh báo \"trying to send and receive data from external parties\").\n"
+            f"var MONYZ_MASCOT_PNG = {{\n{png}\n}};\n")
 
 
 if __name__ == "__main__":

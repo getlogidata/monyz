@@ -245,7 +245,9 @@ function dbFormulas_(ref) {
   // Tên biến LET không phân biệt hoa thường: đừng đặt trùng tên hàm (vd. n che mất N()).
   f.U14 = '=LET(cnt,COUNT(' + T.date + '),err,N(G6),tg,' + tg + ',IF(cnt=0,"chao",IF(err>0,"nghi",' +
     'IF(OR(AND(ISNUMBER(A6),A6<0),AND(ISNUMBER(F6),F6<tg)),"nhac","vui"))))';
-  f.H1 = '=IMAGE(' + q(MONYZ_ASSET_BASE + 'monyz-') + '&U14&".png",1)';
+  // Ảnh: chọn trong 4 ảnh-trong-ô U16:U19 (lưu sẵn trong sổ). Không dùng =IMAGE(url): Google sẽ hiện thanh cảnh báo
+  // "formulas are trying to send and receive data from external parties" trên mọi bản sao.
+  f.H1 = '=INDEX(U16:U19,MATCH(U14,T16:T19,0))';
   f.A3 = '=LET(tg,' + tg + ',SWITCH(U14,"chao",' + q(mascotLine_('chao')) + ',' +
     '"nghi","Có "&G6&" dòng mình chưa hiểu, xem ở tab ' + MONYZ_CHECK_TAB + ' nha. Mình hơi kỹ chuyện số, bạn thông cảm.",' +
     '"nhac",IF(AND(ISNUMBER(A6),A6<0),"Tài sản ròng đang âm. Mình cùng xem khoản nào nên trả trước nhé.",' +
@@ -299,6 +301,11 @@ function dbEnsureFormulaZone_(ss) {
   sh.getRange('A3').setFontColor(MONYZ_COLORS.teal800).setFontWeight('bold').setWrap(false);
   sh.getRange(14, DB_HELP_COL).setValue('Tư thế monyz').setFontColor('#999999');
   sh.getRange(14, DB_HELP_COL + 1).setFontColor('#999999');
+  sh.getRange(16, DB_HELP_COL, MONYZ_POSES.length, 1).setValues(MONYZ_POSES.map(function (p) { return [p]; })).setFontColor('#999999');
+  MONYZ_POSES.forEach(function (p, i) {
+    sh.getRange(16 + i, DB_HELP_COL + 1).setValue(SpreadsheetApp.newCellImage()
+      .setSourceUrl(MONYZ_MASCOT_PNG[p]).setAltTextTitle('monyz').setAltTextDescription('Nhân vật monyz: ' + p).build());
+  });
   sh.getRange('A4').setValue('Tài sản và nợ (hôm nay)').setFontWeight('bold').setFontColor(MONYZ_COLORS.teal800);
   var K = DB_KPI_FORMULA.length;
   sh.getRange(5, 1, 1, K).setValues([DB_KPI_FORMULA.map(function (x) { return x[0]; })])
