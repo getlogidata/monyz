@@ -138,7 +138,7 @@ details>div{padding:0 var(--mz-s-5) var(--mz-s-4)}
 details>div p:last-child{margin-bottom:0}
 
 /* Chân trang */
-.foot{background:var(--mz-c-teal-800);color:#E6F4F1;padding:var(--mz-s-7) 0 var(--mz-s-6);font-size:var(--mz-fs-sm)}
+.foot{background:#0A3F3A;border-top:1px solid rgba(255,255,255,.14);color:#E6F4F1;padding:var(--mz-s-7) 0 var(--mz-s-6);font-size:var(--mz-fs-sm)}
 .foot a{color:#fff}
 .foot .logo img{height:34px}
 .foot .tag{font-weight:var(--mz-font-weight-semibold);margin:var(--mz-s-3) 0}
