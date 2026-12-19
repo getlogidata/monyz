@@ -450,7 +450,12 @@ function dbPageModel_(r, checkErrors) {
       saving_target: rpNum_(b.settings.saving_rate_target) },
     monthly: monthly, jars: jars, net_worth: netWorth, tiers: tiers, debts: debts, upcoming: upcoming,
     alerts: r.alerts.map(function (a) { return { kind: a.kind, msg: a.msg, date: dbIso_(a.day) }; }),
-    check_errors: checkErrors === undefined ? null : checkErrors
+    check_errors: checkErrors === undefined ? null : checkErrors,
+    mascot: (function () { // nhân vật monyz ở đầu trang (P29), cùng quy tắc với tab Dashboard / hộp thoại
+      var s = { txCount: b.tx.length, errors: checkErrors || 0, alerts: r.alerts.length };
+      var pose = mascotPose_(s);
+      return { pose: pose, line: mascotLine_(pose, s) };
+    })()
   };
 }
 
@@ -479,6 +484,7 @@ function dbTemplate_(mode, ssId) {
   var data;
   try { data = { ok: true, data: dashboardData(ssId) }; } catch (e) { data = { ok: false, error: String(e.message || e) }; }
   t.ssIdJson = JSON.stringify(ssId || '');
+  t.mascotJson = JSON.stringify(MONYZ_MASCOT_SVG).replace(/</g, '\\u003c');
   t.phoneJson = JSON.stringify(data.ok ? qeWebAppUrl_(data.data.ss_id) : '').replace(/</g, '\\u003c');
   t.initJson = JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' ');
   return t.evaluate();

@@ -7,6 +7,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
+for (const f of ['MascotSvg.gs', 'Brand.gs']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library', f), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library/Reports.gs'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library/Dashboard.gs'), 'utf8'), ctx);
 const { computeReports } = ctx;
@@ -126,6 +127,7 @@ function compare(name, dir) {
     for (const k of Object.keys(v)) plain(v[k], at + '.' + k);
   };
   plain(pg, 'model'); n++;
+  assert.ok(ctx.MONYZ_POSES.includes(pg.mascot.pose) && pg.mascot.line, `${name} trang: nhân vật`); n++;
   assert.strictEqual(pg.months.length, 12); assert.strictEqual(pg.months[11], pg.data_month || pg.month); n++;
   near(pg.kpi.net_worth, r.totals.net_worth, `${name} trang: tài sản ròng`);
   if (pg.months[11] === pg.month) near(pg.net_worth[11].net_worth, r.totals.net_worth, `${name} trang: điểm cuối biểu đồ = tài sản ròng hôm nay`);

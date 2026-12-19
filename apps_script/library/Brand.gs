@@ -60,7 +60,7 @@ function showMascotDialog_(o) {
   t.say = o.say || mascotLine_(o.pose, o);
   t.lines = o.lines || [];
   t.tips = o.tips || [];
-  var h = o.height || (190 + 22 * t.lines.length + (t.tips.length ? 60 : 0));
+  var h = o.height || (200 + 30 * t.lines.length + (t.tips.length ? 80 : 0));
   ui.showModalDialog(t.evaluate().setWidth(520).setHeight(h), o.title || 'monyz');
   return true;
 }
