@@ -1,0 +1,52 @@
+// Kiểm bộ sinh công thức của tab Kiểm tra (Setup.gs checkFormula_) và vùng số chính Dashboard (Dashboard.gs dbFormulas_):
+// sinh được với MONYZ_SCHEMA hiện tại (đổi tên/xoá cột mà quên sửa bộ sinh thì setup() sẽ lỗi trên Sheets) và cú pháp
+// cân bằng (ngoặc, nháy kép, nháy đơn tên tab). Kết quả tính đúng đã đối chiếu tay trên Google Sheets thật (T290/T291):
+// node tests/test_formulas.js
+const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
+
+const ROOT = path.join(__dirname, '..');
+const ctx = {};
+vm.createContext(ctx);
+for (const f of ['Setup.gs', 'Reports.gs', 'Dashboard.gs']) {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library', f), 'utf8'), ctx);
+}
+
+const tab = key => ctx.MONYZ_SCHEMA.find(t => t.key === key);
+const colOf = (key, label) => tab(key).columns.findIndex(c => c[0] === label) + 1;
+const ref = (key, field) => {
+  const t = tab(key), c = t.columns.find(x => x[1] === field);
+  assert.ok(c, `tab ${t.name} không có cột ${field}`);
+  const L = ctx.colLetter_(colOf(key, c[0]));
+  return `'${t.name}'!${L}2:${L}`;
+};
+
+function balanced(name, f) {
+  assert.ok(f.startsWith('='), `${name}: phải bắt đầu bằng =`);
+  let depth = 0, brace = 0, inStr = false;
+  for (let i = 0; i < f.length; i++) {
+    const c = f[i];
+    if (inStr) { if (c === '"') { if (f[i + 1] === '"') i++; else inStr = false; } continue; }
+    if (c === '"') inStr = true;
+    else if (c === "'") { const j = f.indexOf("'", i + 1); assert.ok(j > i, `${name}: tên tab thiếu nháy đóng`); i = j; }
+    else if (c === '(') depth++;
+    else if (c === ')') { depth--; assert.ok(depth >= 0, `${name}: thừa ")" ở ký tự ${i}`); }
+    else if (c === '{') brace++;
+    else if (c === '}') brace--;
+  }
+  assert.ok(!inStr, `${name}: chuỗi chưa đóng`);
+  assert.strictEqual(depth, 0, `${name}: ngoặc tròn lệch ${depth}`);
+  assert.strictEqual(brace, 0, `${name}: ngoặc nhọn lệch ${brace}`);
+}
+
+let n = 0;
+balanced('Kiểm tra', ctx.checkFormula_(colOf)); n++;
+const db = ctx.dbFormulas_(ref);
+for (const [cell, f] of Object.entries(db)) { balanced('Dashboard!' + cell, f); n++; }
+// SUMIFS/COUNTIFS không trải mảng trong ARRAYFORMULA: chỉ được dùng bên trong LAMBDA (theo từng mã)
+for (const [cell, f] of Object.entries(db)) {
+  if (!/^=ARRAYFORMULA/.test(f) || !/(SUMIFS|COUNTIFS)\(/.test(f)) continue;
+  const head = f.slice(0, f.indexOf('LAMBDA('));
+  assert.ok(!/(SUMIFS|COUNTIFS)\(/.test(head), `Dashboard!${cell}: SUMIFS/COUNTIFS nằm ngoài LAMBDA`);
+  n++;
+}
+console.log(`OK ${n} kiểm tra công thức`);

@@ -15,7 +15,8 @@ Dành cho người bảo trì (tài khoản sở hữu thư viện, đã `clasp 
 | Bản sao người bảo trì có quyền sửa (sổ của mình, sổ ghi hộ người thân) | Đăng ký một lần, rồi `push.sh copies <version>` đẩy shim + ghim version cho tất cả |
 | Bản sao của người khác | Người dùng tự làm: Tiện ích mở rộng → Apps Script → Thư viện (Libraries) → monyz → chọn version mới → Lưu. Hướng dẫn nằm trong menu monyz → Thông tin phiên bản |
 
-- Cấu trúc dữ liệu có số phiên bản riêng (`MONYZ_SCHEMA_VERSION`), lưu trong file ở developer metadata `monyz_schema_version`.
+- Cấu trúc dữ liệu có số phiên bản riêng (`MONYZ_SCHEMA_VERSION`), lưu trong file ở developer metadata `monyz_schema_version`
+  và bản sao ở khoá `schema_version` của tab Cài đặt (từ cấu trúc 2, để AI đọc qua connector Sheets).
   File mở bằng thư viện mới hơn sẽ hiện thông báo, người dùng chọn **monyz → Nâng cấp cấu trúc dữ liệu**.
 
 ## Các bước phát hành

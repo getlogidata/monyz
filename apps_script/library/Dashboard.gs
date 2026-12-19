@@ -1,6 +1,8 @@
 /**
- * monyz - Tab Dashboard (T215 / S3): KPI + biểu đồ, dựng lại mỗi lần "Cập nhật báo cáo" (ReportsSheet.gs).
- * Số lấy từ kết quả computeReports() (Reports.gs). Bảng số cho biểu đồ nằm ở cột J trở đi của chính tab.
+ * monyz - Tab Dashboard (T215 / S3, T290).
+ *  - Dòng 1..DB_TOP: số chính bằng CÔNG THỨC (dbEnsureFormulaZone_, dựng khi setup()), tự tính không cần Apps Script.
+ *  - Từ dòng DB_TOP + 1: thẻ tháng + biểu đồ, dựng lại mỗi lần "Cập nhật báo cáo" (dbWrite_, ReportsSheet.gs).
+ *    Số lấy từ computeReports() (Reports.gs). Bảng số cho biểu đồ nằm ở cột J..P của chính tab.
  */
 
 var DB_TAB = 'Dashboard';
@@ -58,22 +60,22 @@ function dbMonthLabel_(ym) {
 
 var DB_FMT = { vnd: '#,##0;-#,##0', ratio: '0.00', pct: '0.0%', months: '0.0 "tháng"', int: '0' };
 
-/** Ghi tab Dashboard (gọi từ refreshReports). alertsTotal: số cảnh báo kể cả lỗi Kiểm tra dữ liệu. */
+/** Ghi phần dưới tab Dashboard (gọi từ refreshReports). alertsTotal: số cảnh báo kể cả lỗi Kiểm tra dữ liệu. */
 function dbWrite_(ss, r, subtitle, alertsTotal) {
   var d = dbModel_(r);
   if (alertsTotal !== undefined) d.kpi2[5][1] = alertsTotal;
   var sh = ss.getSheetByName(DB_TAB);
   var isNew = !sh;
-  if (isNew) { sh = ss.insertSheet(DB_TAB, 0); sh.setTabColor('#0b8043'); }
+  if (isNew) { dbEnsureFormulaZone_(ss); sh = ss.getSheetByName(DB_TAB); }
   sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
   sh.getCharts().forEach(function (c) { sh.removeChart(c); });
-  sh.clear();
-  sh.setHiddenGridlines(true);
+  var O = DB_TOP; // phần này bắt đầu từ dòng O + 1
   if (sh.getMaxColumns() < DB_DATA_COL + 6) sh.insertColumnsAfter(sh.getMaxColumns(), DB_DATA_COL + 6 - sh.getMaxColumns());
-  if (sh.getMaxRows() < 60) sh.insertRowsAfter(sh.getMaxRows(), 60 - sh.getMaxRows());
+  if (sh.getMaxRows() < O + 60) sh.insertRowsAfter(sh.getMaxRows(), O + 60 - sh.getMaxRows());
+  // chỉ xoá phần của mình: dưới vùng công thức, cột A..P (bảng tính phụ của vùng công thức ở cột T trở đi)
+  sh.getRange(O + 1, 1, sh.getMaxRows() - O, DB_DATA_COL + 6).clear();
 
-  sh.getRange(1, 1).setValue('Tổng quan tài chính').setFontSize(18).setFontWeight('bold');
-  sh.getRange(2, 1).setValue(subtitle).setFontColor('#666666').setFontStyle('italic');
+  sh.getRange(O + 1, 1).setValue('Biểu đồ và tháng: ' + subtitle).setFontColor('#666666').setFontStyle('italic');
 
   var cards = function (row, title, items) {
     sh.getRange(row, 1).setValue(title).setFontWeight('bold').setFontColor('#0b8043');
@@ -86,19 +88,16 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
     sh.getRange(row + 1, 1, 2, items.length).setBackground('#f1f8e9')
       .setBorder(true, true, true, true, true, false, '#ffffff', SpreadsheetApp.BorderStyle.SOLID_THICK);
   };
-  cards(4, 'Tài sản và nợ (hôm nay)', d.kpi1);
-  cards(8, d.month ? 'Tháng ' + dbMonthLabel_(d.month) + (d.month === rpMonthOf_(r.day) ? '' : ' (tháng gần nhất có số liệu)') : 'Tháng này: chưa có số liệu', d.kpi2);
-  // tài sản ròng âm / tỉ lệ tiết kiệm dưới mục tiêu: tô đỏ
-  if (r.totals.net_worth < 0) sh.getRange(6, 1).setFontColor('#c62828');
+  var kRow = O + 3;
+  cards(kRow, d.month ? 'Tháng ' + dbMonthLabel_(d.month) + (d.month === rpMonthOf_(r.day) ? '' : ' (tháng gần nhất có số liệu)') : 'Tháng này: chưa có số liệu', d.kpi2);
+  // tỉ lệ tiết kiệm dưới / đạt mục tiêu: đỏ / xanh
   var mr = d.month ? r.monthly.rows[d.month] : null;
-  if (mr && mr.saving_ok === false) sh.getRange(10, 5).setFontColor('#c62828');
-  if (mr && mr.saving_ok === true) sh.getRange(10, 5).setFontColor('#2e7d32');
-  for (var c = 1; c <= 6; c++) sh.setColumnWidth(c, 165);
-  sh.setColumnWidth(7, 20); sh.setColumnWidth(8, 20); sh.setColumnWidth(9, 20);
-  sh.setRowHeight(6, 34); sh.setRowHeight(10, 34);
+  if (mr && mr.saving_ok === false) sh.getRange(kRow + 2, 5).setFontColor('#c62828');
+  if (mr && mr.saving_ok === true) sh.getRange(kRow + 2, 5).setFontColor('#2e7d32');
+  sh.setRowHeight(kRow + 2, 34);
 
   // Bảng số nguồn cho biểu đồ (cột J+)
-  var col = DB_DATA_COL, row = 13; // dưới vùng thẻ KPI để không bị giãn dòng theo thẻ
+  var col = DB_DATA_COL, row = kRow + 5;
   var put = function (title, header, rows, fmts) {
     sh.getRange(row, col).setValue(title).setFontWeight('bold').setFontColor('#666666');
     var data = [header].concat(rows.length ? rows : [header.map(function (h, i) { return i === 0 ? '(trống)' : 0; })]);
@@ -120,18 +119,203 @@ function dbWrite_(ss, r, subtitle, alertsTotal) {
   var rType = put('Phân bổ theo loại', ['Loại', 'Giá trị'], d.types, ['@', DB_FMT.vnd]);
   for (var cc = DB_DATA_COL; cc < DB_DATA_COL + 5; cc++) sh.setColumnWidth(cc, 115);
 
-  // Biểu đồ (vùng A12:F60)
+  // Biểu đồ (vùng A..F, dưới thẻ tháng)
   var chart = function (type, range, r0, c0, title, opts) {
     var b = sh.newChart().setChartType(type).addRange(range).setNumHeaders(1).setPosition(r0, c0, 5, 5)
       .setOption('title', title).setOption('width', 490).setOption('height', 300).setOption('legend', { position: 'bottom' });
     Object.keys(opts || {}).forEach(function (k) { b = b.setOption(k, opts[k]); });
     sh.insertChart(b.build());
   };
-  chart(Charts.ChartType.COLUMN, rTier, 13, 1, 'Tháp tài sản: hiện tại so với mong muốn', { colors: ['#3d85c6', '#b7b7b7'] });
-  chart(Charts.ChartType.COLUMN, rFlow, 13, 4, 'Thu và phân bổ 12 tháng', { colors: ['#6aa84f', '#e06666', '#3d85c6', '#999999'] });
-  chart(Charts.ChartType.LINE, rGrowth, 30, 1, 'Vốn gốc, vốn chủ và giá trị danh mục đầu tư', { colors: ['#999999', '#0b8043', '#3d85c6'] });
-  chart(Charts.ChartType.PIE, rType, 30, 4, 'Phân bổ theo loại tài sản', { pieHole: 0.4 });
+  var c1 = kRow + 5, c2 = c1 + 17;
+  chart(Charts.ChartType.COLUMN, rTier, c1, 1, 'Tháp tài sản: hiện tại so với mong muốn', { colors: ['#3d85c6', '#b7b7b7'] });
+  chart(Charts.ChartType.COLUMN, rFlow, c1, 4, 'Thu và phân bổ 12 tháng', { colors: ['#6aa84f', '#e06666', '#3d85c6', '#999999'] });
+  chart(Charts.ChartType.LINE, rGrowth, c2, 1, 'Vốn gốc, vốn chủ và giá trị danh mục đầu tư', { colors: ['#999999', '#0b8043', '#3d85c6'] });
+  chart(Charts.ChartType.PIE, rType, c2, 4, 'Phân bổ theo loại tài sản', { pieHole: 0.4 });
 
   sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
   if (isNew) { ss.setActiveSheet(sh); ss.moveActiveSheet(1); }
+}
+
+// ---------------------------------------------------------------------------
+// Vùng số chính bằng CÔNG THỨC (T290): dòng 1..DB_TOP của tab Dashboard. Ai chưa cấp quyền Apps Script (sổ copy từ
+// template, ghi qua AI) vẫn thấy tài sản ròng, số dư tài khoản, dư nợ, dự phòng đủ mấy tháng, số dòng lỗi.
+// Cùng công thức với Reports.gs (rpTotals_, dbModel_) tại ngày hôm nay. Bảng tính phụ ở cột T trở đi.
+// dbWrite_ (Cập nhật báo cáo) chỉ ghi từ dòng DB_TOP + 1 nên không đụng vùng này.
+// ---------------------------------------------------------------------------
+
+var DB_TOP = 24;          // vùng công thức: dòng 1..24
+var DB_TABLE_ROWS = 14;   // bảng Số dư tài khoản / Dư nợ: tối đa 14 dòng (dòng 10..23)
+var DB_HELP_COL = 20;     // cột T: bảng tính phụ
+
+/**
+ * Công thức vùng số chính: { 'A6': '=...', ... }. ref(tabKey, key) → "'Tab'!X2:X". Thuần (không gọi Sheets).
+ * Cú pháp en_US (dấu phẩy ngăn đối số) như setFormula của Apps Script.
+ */
+function dbFormulas_(ref) {
+  var R = function (tab, keys) { var o = {}; keys.forEach(function (k) { o[k] = ref(tab, k); }); return o; };
+  var T = R('transactions', ['date', 'period', 'type', 'amount', 'from_account', 'to_account', 'jar_id', 'asset_id',
+    'quantity', 'loan_id', 'principal', 'interest']);
+  var A = R('accounts', ['account_id', 'jar_id', 'track_balance', 'held_for']);
+  var S = R('assets', ['asset_id', 'asset_type', 'jar_id', 'unit', 'open_date', 'rate']);
+  var V = R('valuations', ['date', 'asset_id', 'value', 'source']);
+  var L = R('loans', ['loan_id', 'counterparty', 'direction', 'internal', 'purpose', 'jar_id']);
+  var J = R('jars', ['jar_id', 'group']);
+  var grp = function (jarRange) { return 'IFERROR(VLOOKUP(' + jarRange + ',{' + J.jar_id + ',' + J.group + '},2,FALSE),"")'; };
+  var le = T.date + ',"<="&d';
+  var sif = function (sum, crit) { return 'SUMIFS(' + sum + ',' + crit + ',' + le + ')'; };
+  var cif = function (crit) { return 'COUNTIFS(' + crit + ',' + le + ')'; };
+  var f = {};
+
+  // Lưu ý: SUMIFS/COUNTIFS KHÔNG tự trải theo mảng trong ARRAYFORMULA (chỉ tính cho phần tử đầu) → tính từng mã bằng
+  // MAP(…, LAMBDA(a, …SUMIFS(…a…))). VLOOKUP / so sánh thì trải mảng bình thường.
+
+  // Bảng phụ tài khoản (AI..AK): Mã TK | Nhóm hũ | Số dư — chỉ TK theo dõi số dư, không giữ hộ
+  f.AI3 = '=ARRAYFORMULA(LET(d,TODAY(),id,' + A.account_id + ',tr,' + A.track_balance + ',' +
+    'ok,(id<>"")*(((tr&"")="")+(UPPER(tr&"")="TRUE"))*(' + A.held_for + '=""),' +
+    'bal,MAP(id,LAMBDA(a,IF(a="",0,' + sif(T.amount, T.to_account + ',a') + '-' + sif(T.amount, T.from_account + ',a') + '))),' +
+    'IFERROR(FILTER({id,' + grp(A.jar_id) + ',bal},ok),"")))';
+
+  // Bảng phụ tài sản (W..Y): Mã TS | Nhóm hũ | Giá trị (đã đóng = 0; định giá mới nhất; tiền gửi cộng lãi; còn lại = vốn)
+  var byA = function (type) { return T.asset_id + ',a,' + T.type + ',"' + type + '"'; };
+  f.W3 = '=ARRAYFORMULA(LET(d,TODAY(),id,' + S.asset_id + ',' +
+    'val,MAP(id,' + S.asset_type + ',' + S.unit + ',' + S.open_date + ',' + S.rate + ',LAMBDA(a,ty,un,op,rt,IF(a="","",LET(' +
+    'cost,' + sif(T.amount, byA('Mua tài sản')) + '-' + sif(T.principal, byA('Bán tài sản')) + '-' +
+    sif(T.amount, byA('Ghi nhận mất vốn')) + ',' +
+    'ev,' + cif(byA('Bán tài sản')) + '+' + cif(byA('Ghi nhận mất vốn')) + ',' +
+    'nq,' + cif(byA('Mua tài sản') + ',' + T.quantity + ',""') + '+' + cif(byA('Bán tài sản') + ',' + T.quantity + ',""') + ',' +
+    'bq,' + sif(T.quantity, byA('Mua tài sản')) + ',q,bq-' + sif(T.quantity, byA('Bán tài sản')) + ',' +
+    'emp,IF(AND(un<>"",nq=0),q<=' + RP_QTY_TOL + '*bq,cost<=0.5),' +
+    'md,MAXIFS(' + V.date + ',' + V.asset_id + ',a,' + V.date + ',"<="&d,' + V.value + ',"<>"),' +
+    'vv,IF(md=0,"",INDEX(SORT(FILTER({(' + V.source + '="Tay")*1000000+ROW(' + V.value + '),' + V.value + '},' +
+    V.asset_id + '=a,' + V.date + '=md,' + V.value + '<>""),1,FALSE),1,2)),' +
+    'IF(AND(ev>0,emp),0,IF(vv<>"",vv,IF(AND(ty="Tiền gửi",ISNUMBER(rt),rt<>0,ISNUMBER(op)),cost*(1+rt*(d-op)/365),cost))))))),' +
+    'IFERROR(FILTER({id,' + grp(S.jar_id) + ',val},id<>""),"")))';
+
+  // Bảng phụ khoản vay (AA..AG): Mã | Đối tác | Chiều | Nội bộ | Mục đích | Nhóm hũ | Dư nợ gốc
+  // Trả nợ / Thu nợ trống cả Phần gốc lẫn Phần lãi: cả Số tiền là gốc (như rpPrepare_)
+  var byL = function (type) { return T.loan_id + ',a,' + T.type + ',"' + type + '"'; };
+  var whole = function (type) { return sif(T.amount, byL(type) + ',' + T.principal + ',"",' + T.interest + ',""'); };
+  f.AA3 = '=ARRAYFORMULA(LET(d,TODAY(),id,' + L.loan_id + ',' +
+    'out,MAP(id,LAMBDA(a,IF(a="",0,' + sif(T.amount, byL('Đi vay')) + '+' + sif(T.amount, byL('Cho vay')) + '-' +
+    sif(T.principal, byL('Trả nợ')) + '-' + sif(T.principal, byL('Thu nợ')) + '-' + whole('Trả nợ') + '-' + whole('Thu nợ') + '))),' +
+    'IFERROR(FILTER({id,' + L.counterparty + ',' + L.direction + ',UPPER(' + L.internal + '&"")="TRUE",' + L.purpose + ',' +
+    grp(L.jar_id) + ',out},id<>""),"")))';
+
+  // Chi tiêu trung bình 6 tháng (dbModel_): 6 tháng trước tháng này, hoặc 6 tháng tới tháng gần nhất có số liệu.
+  // Chi tiêu = Phân bổ vào hũ nhóm tiêu dùng + Chi thẳng (hũ chưa được phân bổ đủ trong tháng).
+  f.U12 = '=ARRAYFORMULA(LET(d,TODAY(),dt,' + T.date + ',per,' + T.period + ',ty,' + T.type + ',amt,' + T.amount + ',jr,' + T.jar_id + ',' +
+    'ok,ISNUMBER(dt)*(dt<=d)*(ty<>""),' +
+    'mn,IF(ISNUMBER(per),YEAR(per)*12+MONTH(per)-1,IF(ISNUMBER(dt),YEAR(dt)*12+MONTH(dt)-1,-1)),' +
+    'cur,YEAR(d)*12+MONTH(d)-1,kind,ok*((ty="Thu")+(ty="Phân bổ")+(ty="Chi")+(ty="Trả nợ")),' +
+    'e,IF(SUM(kind*(mn=cur))>0,cur-1,MAX(IF(kind*(mn<=cur),mn,-1))),' +
+    'cons,ISNUMBER(MATCH(' + grp('jr') + ',' + fxList_(RP_CONSUME_GROUPS) + ',0)),' +
+    'inw,ok*cons*(mn>=e-5)*(mn<=e)*((ty="Phân bổ")+(ty="Chi")),' +
+    'wt,FILTER(ty,inw),wa,FILTER(amt,inw),wj,FILTER(jr,inw),wm,FILTER(mn,inw),' +
+    'dc,MAP(wt,wa,wj,wm,LAMBDA(t,a,j,m,IF(t="Chi",IF(SUM((wt="Phân bổ")*(wj=j)*(wm=m)*wa)<a-' + RP_TOL + ',a,0),0))),' +
+    'IFERROR((SUM((wt="Phân bổ")*wa)+SUM(dc))/6,0)))';
+
+  // Số tổng (cột U), theo rpTotals_
+  f.U3 = '=SUMIFS(Y3:Y,X3:X,"Đầu tư")';                                     // giá trị tài sản hũ Đầu tư
+  f.U4 = '=SUMIFS(Y3:Y,X3:X,"Dự phòng")';                                   // giá trị tài sản hũ Dự phòng
+  f.U5 = '=SUMIFS(AG3:AG,AC3:AC,"Cho vay",AD3:AD,FALSE,AF3:AF,"Đầu tư")';   // cho vay từ hũ Đầu tư
+  f.U6 = '=SUMIFS(AG3:AG,AC3:AC,"Cho vay",AD3:AD,FALSE,AF3:AF,"Dự phòng")'; // cho vay từ hũ Dự phòng
+  f.U7 = '=SUM(AK3:AK)';                                                    // số dư mọi TK theo dõi
+  f.U8 = '=SUMIFS(AK3:AK,AJ3:AJ,"Đầu tư")';
+  f.U9 = '=SUMIFS(AK3:AK,AJ3:AJ,"Dự phòng")';
+  f.U10 = '=SUMIFS(AG3:AG,AC3:AC,"Đi vay",AD3:AD,FALSE)';                   // tổng dư nợ
+  f.U11 = '=SUMIFS(AG3:AG,AC3:AC,"Đi vay",AD3:AD,FALSE,AE3:AE,"Đầu tư")';   // nợ vay đầu tư
+
+  // Thẻ KPI (dòng 6)
+  f.B6 = '=U3+U4+U5+U6+U7';
+  f.A6 = '=B6-U10';
+  f.C6 = '=U10';
+  f.D6 = '=IF(A6=0,"-",C6/A6)';
+  f.E6 = '=U3+U5+U8-U11';
+  f.F6 = '=IF(U12>0,(U4+U6+U9)/U12,"-")';
+  f.G6 = "=IFERROR('" + MONYZ_CHECK_TAB + "'!B1,\"-\")";
+  f.A2 = '="Tự tính bằng công thức tới hôm nay "&TEXT(TODAY(),"dd/mm/yyyy")&". Biểu đồ và báo cáo tháng: menu monyz → Cập nhật báo cáo."';
+
+  // Bảng hiển thị (dòng 10..23)
+  var N = DB_TABLE_ROWS;
+  f.A10 = '=IFERROR(ARRAY_CONSTRAIN(FILTER({AI3:AI,AK3:AK},AI3:AI<>""),' + N + ',2),"(chưa có tài khoản theo dõi số dư)")';
+  f.D10 = '=IFERROR(ARRAY_CONSTRAIN(FILTER({AA3:AA,AB3:AB,AG3:AG},AC3:AC="Đi vay",AD3:AD=FALSE,ABS(AG3:AG)>' + RP_TOL + '),' + N +
+    ',3),"(không có khoản đang vay)")';
+  return f;
+}
+
+var DB_KPI_FORMULA = [
+  ['Tài sản ròng', 'vnd'], ['Tổng tài sản', 'vnd'], ['Tổng dư nợ', 'vnd'], ['D/E tổng', 'ratio'],
+  ['Vốn chủ đầu tư', 'vnd'], ['Dự phòng đủ (tháng chi)', 'months'], ['Số dòng lỗi (tab Kiểm tra)', 'int']
+];
+
+/** Dựng vùng số chính trên tab Dashboard (gọi từ setup()). Không đụng phần dbWrite_ ghi bên dưới. */
+function dbEnsureFormulaZone_(ss) {
+  var sh = ss.getSheetByName(DB_TAB);
+  if (!sh) { sh = ss.insertSheet(DB_TAB, 0); sh.setTabColor('#0b8043'); }
+  sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
+  var needCols = DB_HELP_COL + 18;
+  if (sh.getMaxColumns() < needCols) sh.insertColumnsAfter(sh.getMaxColumns(), needCols - sh.getMaxColumns());
+  if (sh.getMaxRows() < 60) sh.insertRowsAfter(sh.getMaxRows(), 60 - sh.getMaxRows());
+  // Bố cục cũ (thẻ KPI + biểu đồ từ dòng 4) đè lên vùng mới: gỡ biểu đồ, Cập nhật báo cáo sẽ vẽ lại bên dưới.
+  sh.getCharts().forEach(function (c) { if (c.getContainerInfo().getAnchorRow() <= DB_TOP) sh.removeChart(c); });
+  sh.getRange(1, 1, DB_TOP, DB_DATA_COL + 6).clear();
+  sh.getRange(1, DB_HELP_COL, sh.getMaxRows(), needCols - DB_HELP_COL + 1).clear();
+  sh.setHiddenGridlines(true);
+
+  var cols = {};
+  var ref = function (tabKey, key) {
+    var t = schemaTab_(tabKey), label = null;
+    t.columns.forEach(function (c) { if (c[1] === key) label = c[0]; });
+    if (!cols[tabKey]) { var s = ss.getSheetByName(t.name); cols[tabKey] = s ? headerIndex_(s) : {}; }
+    var n = cols[tabKey][label];
+    if (!n) throw new Error('monyz: tab ' + t.name + ' thiếu cột ' + label);
+    var Lt = colLetter_(n);
+    return "'" + t.name + "'!" + Lt + '2:' + Lt;
+  };
+  var f = dbFormulas_(ref);
+
+  sh.getRange('A1').setValue('Tổng quan tài chính').setFontSize(18).setFontWeight('bold');
+  sh.getRange('A2').setFontColor('#666666').setFontStyle('italic');
+  sh.getRange('A4').setValue('Tài sản và nợ (hôm nay)').setFontWeight('bold').setFontColor('#0b8043');
+  var K = DB_KPI_FORMULA.length;
+  sh.getRange(5, 1, 1, K).setValues([DB_KPI_FORMULA.map(function (x) { return x[0]; })])
+    .setFontColor('#666666').setFontSize(9).setWrap(true).setVerticalAlignment('bottom');
+  sh.getRange(6, 1, 1, K).setNumberFormats([DB_KPI_FORMULA.map(function (x) { return DB_FMT[x[1]]; })])
+    .setFontSize(15).setFontWeight('bold').setHorizontalAlignment('left');
+  sh.getRange(5, 1, 2, K).setBackground('#f1f8e9')
+    .setBorder(true, true, true, true, true, false, '#ffffff', SpreadsheetApp.BorderStyle.SOLID_THICK);
+  sh.getRange('A8').setValue('Số dư tài khoản').setFontWeight('bold').setFontColor('#0b8043');
+  sh.getRange('D8').setValue('Dư nợ đang vay').setFontWeight('bold').setFontColor('#0b8043');
+  sh.getRange('A9:B9').setValues([['Tài khoản', 'Số dư']]).setFontWeight('bold').setBackground('#eceff1');
+  sh.getRange('D9:F9').setValues([['Khoản vay', 'Đối tác', 'Dư nợ gốc']]).setFontWeight('bold').setBackground('#eceff1');
+  sh.getRange(10, 2, DB_TABLE_ROWS, 1).setNumberFormat(DB_FMT.vnd);
+  sh.getRange(10, 6, DB_TABLE_ROWS, 1).setNumberFormat(DB_FMT.vnd);
+
+  var H = DB_HELP_COL;
+  sh.getRange(1, H).setValue('Bảng tính phụ cho vùng số chính (tự tính, không sửa)').setFontColor('#999999').setFontStyle('italic');
+  var labels = [['Tài sản hũ Đầu tư'], ['Tài sản hũ Dự phòng'], ['Cho vay từ hũ Đầu tư'], ['Cho vay từ hũ Dự phòng'],
+    ['Số dư TK theo dõi'], ['  trong đó hũ Đầu tư'], ['  trong đó hũ Dự phòng'], ['Tổng dư nợ'], ['Nợ vay đầu tư'],
+    ['Chi tiêu TB 6 tháng']];
+  sh.getRange(3, H, labels.length, 1).setValues(labels).setFontColor('#999999');
+  sh.getRange(3, H + 1, labels.length, 1).setNumberFormat(DB_FMT.vnd).setFontColor('#999999');
+  sh.getRange(2, 23, 1, 3).setValues([['Mã TS', 'Nhóm hũ', 'Giá trị']]);
+  sh.getRange(2, 27, 1, 7).setValues([['Mã khoản vay', 'Đối tác', 'Chiều', 'Nội bộ', 'Mục đích', 'Nhóm hũ', 'Dư nợ gốc']]);
+  sh.getRange(2, 35, 1, 3).setValues([['Mã TK', 'Nhóm hũ', 'Số dư']]);
+  sh.getRange(2, 23, 1, 15).setFontWeight('bold').setFontColor('#999999');
+  sh.getRange(3, 25, sh.getMaxRows() - 2, 1).setNumberFormat(DB_FMT.vnd);
+  sh.getRange(3, 33, sh.getMaxRows() - 2, 1).setNumberFormat(DB_FMT.vnd);
+  sh.getRange(3, 37, sh.getMaxRows() - 2, 1).setNumberFormat(DB_FMT.vnd);
+
+  Object.keys(f).forEach(function (a1) { sh.getRange(a1).setFormula(f[a1]); });
+
+  var red = function (rg, cond) {
+    return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(cond).setFontColor('#c62828').setRanges([sh.getRange(rg)]).build();
+  };
+  var keep = sh.getConditionalFormatRules().filter(function (r) {
+    return !r.getRanges().some(function (g) { return g.getRow() <= 6 && g.getColumn() <= K; });
+  });
+  sh.setConditionalFormatRules(keep.concat([red('A6', '=AND(ISNUMBER($A$6),$A$6<0)'), red('G6', '=AND(ISNUMBER($G$6),$G$6>0)')]));
+  for (var c = 1; c <= K; c++) sh.setColumnWidth(c, 150);
+  sh.setRowHeight(6, 34);
+  sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
 }

@@ -57,7 +57,8 @@ var MONYZ_SCHEMA = [
       ['Số tháng quỹ dự phòng mục tiêu', 'emergency_months_target', 'num', { def: 6, note: 'Quỹ dự phòng thấp hơn số tháng chi tiêu này thì cảnh báo.' }],
       ['Tổng tài sản tài chính dự kiến', 'planned_financial_assets', 'vnd', { note: 'Dùng ở báo cáo Cân đối phân bổ (cột "dự kiến").' }],
       ['Số ngày cảnh báo đáo hạn', 'due_alert_days', 'num', { def: 30, note: 'Tài sản/kì vay đến hạn trong số ngày này thì cảnh báo.' }],
-      ['Tiền tệ', 'currency', 'text', { def: 'VND' }]
+      ['Tiền tệ', 'currency', 'text', { def: 'VND' }],
+      ['Phiên bản cấu trúc', 'schema_version', 'num', { system: true, note: 'Tự ghi khi cài đặt / nâng cấp, không sửa tay. AI đọc khoá này để biết sổ ở cấu trúc nào.' }]
     ]
   },
   {
@@ -317,6 +318,8 @@ function setup() {
     else formatTab_(ss, sh, tab);
     protectHeader_(sh, tab);
   });
+  ensureCheckTab_(ss); // tab Kiểm tra bằng công thức (T291)
+  dbEnsureFormulaZone_(ss); // số chính trên tab Dashboard bằng công thức (T290, Dashboard.gs)
 
   // 4) Bỏ tab trống mặc định của file mới (Trang tính1 / Sheet1)
   if (freshFile) {
@@ -328,6 +331,7 @@ function setup() {
   // File mới dựng thẳng theo schema mới nhất. File cũ chỉ được nâng phiên bản qua upgradeSchema() (Migrate.gs),
   // để không bỏ qua bước chuyển đổi dữ liệu nào.
   if (getSchemaVersion(ss) === 0) setSchemaVersion_(ss, MONYZ_SCHEMA_VERSION);
+  else setSetting_('schema_version', getSchemaVersion(ss), ss); // file cũ chưa có khoá ở Cài đặt
   ss.setActiveSheet(ss.getSheetByName(schemaTab_('settings').name));
   return report;
 }
@@ -422,6 +426,7 @@ function formatSettings_(sh, tab) {
     else if (r[2] === 'num' || r[2] === 'vnd') cell.setDataValidation(numberRule_(0, null, 'Số không âm.'));
     else if (r[2] === 'date') cell.setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true).build());
     sh.getRange(row, 1).setNote((r[3].req ? '(Bắt buộc) ' : '') + (r[3].note || '') + '\nkey: ' + r[1]);
+    if (r[3].system) cell.setBackground('#f3f3f3').setFontColor('#666666');
   });
 }
 
@@ -511,6 +516,8 @@ function protectHeader_(sh, tab) {
 // Phiên bản cấu trúc trong file (T236 dùng để nâng cấp)
 // ---------------------------------------------------------------------------
 
+// Ghi hai nơi (T293): developer metadata là nguồn chính của Apps Script; khoá `schema_version` ở tab Cài đặt là bản
+// sao để connector Google Sheets / AI (không đọc được developer metadata) biết sổ ở cấu trúc nào.
 var MONYZ_SCHEMA_META_KEY = 'monyz_schema_version';
 
 function getSchemaVersion(ss) {
@@ -523,6 +530,23 @@ function setSchemaVersion_(ss, v) {
   var m = ss.createDeveloperMetadataFinder().withKey(MONYZ_SCHEMA_META_KEY).find();
   if (m.length) m[0].setValue(String(v));
   else ss.addDeveloperMetadata(MONYZ_SCHEMA_META_KEY, String(v), SpreadsheetApp.DeveloperMetadataVisibility.DOCUMENT);
+  setSetting_('schema_version', v, ss);
+}
+
+/** Ghi giá trị một khoá ở tab Cài đặt (thêm dòng nếu thiếu). Không có tab Cài đặt thì bỏ qua. */
+function setSetting_(key, value, ss) {
+  ss = ss || SpreadsheetApp.getActiveSpreadsheet();
+  var tab = schemaTab_('settings');
+  var spec = null;
+  tab.rows.forEach(function (r) { if (r[1] === key) spec = r; });
+  var sh = ss.getSheetByName(tab.name);
+  if (!sh || !spec) return;
+  var n = sh.getLastRow() - 1;
+  var labels = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];
+  for (var i = 0; i < labels.length; i++) {
+    if (String(labels[i][0]).trim() === spec[0]) { sh.getRange(i + 2, 2).setValue(value); return; }
+  }
+  sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setValues([[spec[0], value]]);
 }
 
 // ---------------------------------------------------------------------------
@@ -681,6 +705,120 @@ function checkData(ss) {
     }
   });
   return issues;
+}
+
+// ---------------------------------------------------------------------------
+// Tab Kiểm tra (T291): cùng quy tắc với checkData() nhưng bằng CÔNG THỨC, để dòng ghi qua API/AI (không chạy
+// onEdit, không bị dropdown chặn) vẫn được đánh dấu ngay, không cần cấp quyền Apps Script. AI đọc lại tab này sau khi ghi.
+// setup() sinh lại công thức theo vị trí cột hiện có (Sheets tự dời tham chiếu khi người dùng chèn/di chuyển cột).
+// ---------------------------------------------------------------------------
+
+var MONYZ_CHECK_TAB = 'Kiểm tra';
+var MONYZ_CHECK_FIRST_ROW = 5; // dòng đầu của bảng lỗi (dòng 4 là tiêu đề)
+
+function colLetter_(n) {
+  var s = '';
+  while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+
+/** Chuỗi công thức mảng {"a","b"} (cú pháp en_US, dùng được với setFormula ở mọi locale). */
+function fxList_(arr) {
+  return '{' + arr.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',') + '}';
+}
+
+/**
+ * Công thức bảng lỗi. colOf(tabKey, label) → số cột (1-based) hoặc 0. Thuần (không gọi Sheets) để test được bằng node.
+ * Kết quả: 4 cột Tab | Dòng | Mã | Lỗi, mỗi dòng sai một dòng (các lỗi nối bằng "; "); không có lỗi thì trống.
+ */
+function checkFormula_(colOf) {
+  var tx = schemaTab_('transactions'), T = "'" + tx.name + "'!";
+  var lab = {}; tx.columns.forEach(function (c) { lab[c[1]] = c[0]; });
+  var rng = function (tabKey, key) {
+    var t = schemaTab_(tabKey), label = null;
+    t.columns.forEach(function (c) { if (c[1] === key) label = c[0]; });
+    var n = colOf(tabKey, label);
+    if (!n) throw new Error('monyz: tab ' + t.name + ' thiếu cột ' + label);
+    var L = colLetter_(n);
+    return "'" + t.name + "'!" + L + '2:' + L;
+  };
+  var v = {}; // tên biến LET theo key cột Giao dịch
+  ['txn_id', 'date', 'type', 'amount', 'from_account', 'to_account', 'jar_id', 'category', 'asset_id', 'loan_id',
+    'principal', 'interest', 'note'].forEach(function (k) { v[k] = 'c_' + k; });
+  var defs = Object.keys(v).map(function (k) { return v[k] + ',' + rng('transactions', k); });
+
+  var m = [];
+  m.push('IF(c_txn_id="","thiếu Mã GD; ","")');
+  m.push('IF((c_txn_id<>"")*(IFNA(MATCH(c_txn_id,c_txn_id,0),0)<>rn-1),"trùng Mã GD với dòng "&(IFNA(MATCH(c_txn_id,c_txn_id,0),0)+1)&"; ","")');
+  m.push('IF(ISNUMBER(c_date),"","Ngày trống hoặc không phải ngày; ")');
+  m.push('IF(ok_type,"","Loại """&c_type&""" không hợp lệ; ")');
+  m.push('IF(IF(ISNUMBER(c_amount),c_amount>0,FALSE),"","Số tiền phải > 0; ")');
+  // bắt buộc theo loại (MONYZ_TXN_REQUIRED): gom theo trường
+  var byField = {};
+  Object.keys(MONYZ_TXN_REQUIRED).forEach(function (k) {
+    var type = null;
+    Object.keys(MONYZ_TXN_KEYS).forEach(function (t) { if (MONYZ_TXN_KEYS[t] === k) type = t; });
+    MONYZ_TXN_REQUIRED[k].forEach(function (f) { (byField[f] = byField[f] || []).push(type); });
+  });
+  Object.keys(byField).forEach(function (f) {
+    if (!v[f]) throw new Error('monyz: checkFormula_ thiếu biến cho ' + f);
+    m.push('IF(ISNUMBER(MATCH(c_type,' + fxList_(byField[f]) + ',0))*(' + v[f] + '=""),c_type&" cần ' + lab[f] + '; ","")');
+  });
+  // mã tham chiếu chưa khai (cột A của tab đích là mã)
+  var refTab = { from_account: 'accounts', to_account: 'accounts', jar_id: 'jars', asset_id: 'assets', loan_id: 'loans' };
+  Object.keys(refTab).forEach(function (f) {
+    var dst = "'" + schemaTab_(refTab[f]).name + "'!A2:A";
+    m.push('IF((' + v[f] + '<>"")*ISNA(MATCH(' + v[f] + ',' + dst + ',0)),"' + lab[f] + ' """&' + v[f] + '&""" chưa khai; ","")');
+  });
+  // gốc + lãi = số tiền: Trả nợ/Thu nợ khi có tách gốc/lãi; Bán tài sản luôn
+  m.push('IF(IFERROR((((c_type="Trả nợ")+(c_type="Thu nợ"))*((c_principal<>"")+(c_interest<>"")>0)+(c_type="Bán tài sản"))' +
+    '*(ABS(p_v+i_v-c_amount)>0.5),FALSE),"Phần gốc + Phần lãi ("&(p_v+i_v)&") khác Số tiền; ","")');
+
+  var tg = schemaTab_('targets');
+  var tDim = rng('targets', 'dimension'), tPct = rng('targets', 'target_pct');
+
+  return '=ARRAYFORMULA(LET(' + defs.join(',') + ',' +
+    'rn,ROW(c_txn_id),' +
+    'used,(LEN(c_txn_id)+LEN(c_date)+LEN(c_type)+LEN(c_amount))>0,' +
+    'ok_type,ISNUMBER(MATCH(c_type,' + fxList_(MONYZ_ENUMS.txnType) + ',0)),' +
+    'p_v,IF(ISNUMBER(c_principal),c_principal,0),i_v,IF(ISNUMBER(c_interest),c_interest,0),' +
+    'msg,REGEXREPLACE(' + m.join('&') + ',"; $",""),' +
+    'tx,FILTER({IF(rn,"' + tx.name + '"),rn,c_txn_id&"",msg},used,msg<>""),' +
+    'dims,' + fxList_(MONYZ_ENUMS.targetDimension).replace(/,/g, ';') + ',' +
+    'sm,SUMIF(' + tDim + ',dims,' + tPct + '),cnt,COUNTIF(' + tDim + ',dims),' +
+    'tgt,FILTER({IF(cnt,"' + tg.name + '"),IF(cnt,""),dims,"tổng Tỉ lệ mong muốn = "&ROUND(sm*100,2)&"%, cần 100%"},cnt>0,ABS(sm-1)>0.0001),' +
+    'stk,VSTACK(tx,tgt),' +
+    'IFERROR(FILTER(stk,NOT(ISERROR(CHOOSECOLS(stk,1)))),"")))';
+}
+
+/** Tạo / dựng lại tab Kiểm tra (gọi từ setup()). */
+function ensureCheckTab_(ss) {
+  var sh = ss.getSheetByName(MONYZ_CHECK_TAB);
+  if (!sh) { sh = ss.insertSheet(MONYZ_CHECK_TAB, ss.getSheets().length); sh.setTabColor('#e69138'); }
+  sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function (p) { p.remove(); });
+  sh.clear();
+  var cols = {};
+  var colOf = function (tabKey, label) {
+    if (!cols[tabKey]) { var s = ss.getSheetByName(schemaTab_(tabKey).name); cols[tabKey] = s ? headerIndex_(s) : {}; }
+    return cols[tabKey][label] || 0;
+  };
+  var F = MONYZ_CHECK_FIRST_ROW;
+  sh.getRange('A1').setValue('Số dòng lỗi').setFontWeight('bold');
+  sh.getRange('B1').setFormula('=COUNTIF(D' + F + ':D,"?*")').setFontWeight('bold').setFontSize(14);
+  sh.getRange('C1').setFormula('=IF(B1=0,"Không thấy lỗi","Có "&B1&" dòng cần sửa: xem bảng dưới")');
+  sh.getRange('A2').setValue('Tự tính bằng công thức, không sửa tay. Sửa ở tab gốc (cột Dòng = số dòng trên tab đó) thì bảng tự cập nhật.')
+    .setFontColor('#666666').setFontStyle('italic');
+  sh.getRange(F - 1, 1, 1, 4).setValues([['Tab', 'Dòng', 'Mã', 'Lỗi']])
+    .setFontWeight('bold').setBackground('#263238').setFontColor('#ffffff');
+  sh.getRange(F, 1).setFormula(checkFormula_(colOf));
+  sh.setColumnWidth(1, 130); sh.setColumnWidth(2, 60); sh.setColumnWidth(3, 110); sh.setColumnWidth(4, 520);
+  sh.setFrozenRows(F - 1);
+  var red = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B$1>0').setFontColor('#c62828')
+    .setRanges([sh.getRange('B1:C1')]).build();
+  var green = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B$1=0').setFontColor('#2e7d32')
+    .setRanges([sh.getRange('B1:C1')]).build();
+  sh.setConditionalFormatRules([red, green]);
+  sh.protect().setDescription('monyz: kiểm tra tự tính').setWarningOnly(true);
 }
 
 function checkDataFromMenu() {

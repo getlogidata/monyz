@@ -11,7 +11,7 @@ var MONYZ_VERSION = '0.5.0';
  * Phiên bản cấu trúc dữ liệu mà thư viện này hiểu (spec data_model.md v1.2).
  * Tăng khi đổi MONYZ_SCHEMA và thêm bước tương ứng vào MONYZ_MIGRATIONS (Migrate.gs).
  */
-var MONYZ_SCHEMA_VERSION = 1;
+var MONYZ_SCHEMA_VERSION = 2;
 
 /**
  * Web App nhập nhanh chung (T262): chính thư viện này triển khai một lần (chạy bằng quyền người mở, ai có

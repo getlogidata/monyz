@@ -40,7 +40,7 @@ The skill's language is Vietnamese (Vietnamese money formats, banks and habits);
 | `apps_script/` | Apps Script library + per-sheet shim (reports, dashboard, schema setup and migrations), pushed with clasp |
 | `samples/` | Fully fictional sample book (CSV) + generator and checker |
 | `scripts/` | `monyz.py` (read/write a book from Claude Code), `monyz_ref.py` (Python reference of the report formulas), `gen_dev_loader.py` |
-| `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js` |
+| `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js`, `node tests/test_formulas.js` |
 | `docs/` | Release process, AI evaluation questions |
 
 ### Develop
@@ -48,6 +48,7 @@ The skill's language is Vietnamese (Vietnamese money formats, banks and habits);
 ```bash
 node tests/test_reports.js        # Reports.gs vs Python reference on samples/ (+ data/<book>/ if present)
 node tests/test_quick_entry.js
+node tests/test_formulas.js       # formula generators for the Kiểm tra tab and Dashboard key numbers
 python samples/check_samples.py   # sample data rules
 bash apps_script/push.sh library  # push the library (maintainers, clasp)
 ```
@@ -88,7 +89,7 @@ Dự phòng: tải `monyz-skill.zip` ở mục [Releases](https://github.com/get
 | `apps_script/` | Thư viện Apps Script + shim của file Sheets (báo cáo, dashboard, cài đặt và nâng cấp cấu trúc), đẩy bằng clasp |
 | `samples/` | Sổ mẫu hư cấu hoàn toàn (CSV) + script sinh và kiểm |
 | `scripts/` | `monyz.py` (đọc/ghi sổ từ Claude Code), `monyz_ref.py` (bản tham chiếu Python của công thức báo cáo), `gen_dev_loader.py` |
-| `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js` |
+| `tests/` | `node tests/test_reports.js`, `node tests/test_quick_entry.js`, `node tests/test_formulas.js` |
 | `docs/` | Quy trình phát hành, bộ câu hỏi thử AI |
 
 ### Phát triển

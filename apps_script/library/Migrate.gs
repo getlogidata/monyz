@@ -1,7 +1,8 @@
 /**
  * monyz - Nâng cấp cấu trúc dữ liệu (T236).
  *
- * Mỗi file ghi phiên bản cấu trúc của nó ở developer metadata `monyz_schema_version` (xem Setup.gs).
+ * Mỗi file ghi phiên bản cấu trúc của nó ở developer metadata `monyz_schema_version` và bản sao ở khoá
+ * `schema_version` của tab Cài đặt cho AI đọc (xem Setup.gs, setSchemaVersion_).
  * Thư viện biết phiên bản mới nhất nó hiểu: MONYZ_SCHEMA_VERSION (Version.gs).
  *
  * Nâng cấp = chạy lần lượt các bước trong MONYZ_MIGRATIONS có `to` > phiên bản của file, ghi phiên bản sau MỖI bước
@@ -15,7 +16,8 @@
  */
 
 var MONYZ_MIGRATIONS = [
-  { to: 1, desc: 'Cấu trúc ban đầu (spec data_model v1.2)' }
+  { to: 1, desc: 'Cấu trúc ban đầu (spec data_model v1.2)' },
+  { to: 2, desc: 'Cài đặt: khoá Phiên bản cấu trúc (schema_version); tab Kiểm tra bằng công thức; số chính Dashboard bằng công thức (dòng 1-24)' }
   // { to: 2, desc: 'Thêm cột ...', run: function (ss) { ... } },
 ];
 
