@@ -227,18 +227,21 @@ def main():
     (err if neg else ok)("số dư TK âm cuối tháng: " + ("; ".join(neg) if neg else "không có"))
 
     print("7. Không có tên thật")
-    files = [f for f in sorted(os.listdir(HERE)) if f.endswith(".csv")] + ["README.md", "make_samples.py"]
-    pat = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, FORBIDDEN)) + r")(?!\w)")
-    hits = []
-    for f in files:
-        p = os.path.join(HERE, f)
-        if not os.path.exists(p):
-            continue
-        with open(p, encoding="utf-8-sig") as fh:
-            for ln, line in enumerate(fh, 1):
-                for m in pat.finditer(line):
-                    hits.append(f"{f}:{ln}: {m.group(0)}")
-    (err if hits else ok)(f"quét {len(files)} file, {len(FORBIDDEN)} từ cấm: " + ("; ".join(hits) if hits else "không trúng"))
+    if not FORBIDDEN:  # CI / máy không có samples/forbidden.local.txt: regex rỗng sẽ khớp mọi dòng
+        print("  BỎ QUA: không có samples/forbidden.local.txt")
+    else:
+        files = [f for f in sorted(os.listdir(HERE)) if f.endswith(".csv")] + ["README.md", "make_samples.py"]
+        pat = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, FORBIDDEN)) + r")(?!\w)")
+        hits = []
+        for f in files:
+            p = os.path.join(HERE, f)
+            if not os.path.exists(p):
+                continue
+            with open(p, encoding="utf-8-sig") as fh:
+                for ln, line in enumerate(fh, 1):
+                    for m in pat.finditer(line):
+                        hits.append(f"{f}:{ln}: {m.group(0)}")
+        (err if hits else ok)(f"quét {len(files)} file, {len(FORBIDDEN)} từ cấm: " + ("; ".join(hits) if hits else "không trúng"))
 
     print(f"8. Engine (scripts/monyz_ref.py) tại {last}")
     r = E.total_assets()
