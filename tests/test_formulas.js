@@ -7,7 +7,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), assert = r
 const ROOT = path.join(__dirname, '..');
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['Setup.gs', 'Reports.gs', 'Dashboard.gs']) {
+for (const f of ['Setup.gs', 'Reports.gs', 'Dashboard.gs', 'ReportsSheet.gs']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'apps_script/library', f), 'utf8'), ctx);
 }
 
@@ -48,5 +48,14 @@ for (const [cell, f] of Object.entries(db)) {
   const head = f.slice(0, f.indexOf('LAMBDA('));
   assert.ok(!/(SUMIFS|COUNTIFS)\(/.test(head), `Dashboard!${cell}: SUMIFS/COUNTIFS nằm ngoài LAMBDA`);
   n++;
+}
+// Thứ tự tab (orderTabs_): đủ mọi tab monyz tạo ra, không trùng; tab lạ giữ thứ tự cũ, xếp cuối
+{
+  const all = Array.from(ctx.MONYZ_SCHEMA).map(t => t.name).concat([ctx.MONYZ_CHECK_TAB, ctx.DB_TAB], Object.values(ctx.RP_TABS));
+  const order = Array.from(ctx.MONYZ_TAB_ORDER);
+  const miss = all.filter(x => !order.includes(x)); assert.strictEqual(miss.join(', '), '', 'MONYZ_TAB_ORDER thiếu tab'); n++;
+  assert.strictEqual(new Set(order).size, order.length, 'MONYZ_TAB_ORDER trùng tên'); n++;
+  const got = Array.from(ctx.tabOrder_(['Cài đặt', 'Ghi chú riêng', 'Hũ', 'Giao dịch', 'Trang tính1', 'Dashboard']));
+  assert.strictEqual(got.join('|'), 'Dashboard|Giao dịch|Hũ|Cài đặt|Ghi chú riêng|Trang tính1'); n++;
 }
 console.log(`OK ${n} kiểm tra công thức`);

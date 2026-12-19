@@ -45,6 +45,10 @@ thêm bước nâng cấp vào `MONYZ_MIGRATIONS` (`Migrate.gs`) và cập nhậ
 | – | Dashboard | – | Không (công thức + Apps Script) | Số chính và biểu đồ (§7.2) |
 | – | Các tab Báo cáo (§6) | `reports.*` | Không (Apps Script tính) | Báo cáo chi tiết dạng bảng |
 
+Thứ tự tab trong file (`MONYZ_TAB_ORDER`, áp lại mỗi lần Cài đặt / Cập nhật báo cáo): hay xem, hay sửa đứng trước.
+Dashboard → Giao dịch → Kiểm tra → Kế hoạch hũ → Định giá → Khoản vay → Lịch kì vay → Tài sản → các tab BC → Tài khoản →
+Hũ → Mục tiêu phân bổ → Cài đặt. Tab người dùng tự thêm giữ thứ tự, xếp cuối.
+
 Mỗi tab dữ liệu có dòng 1 là tiêu đề, dữ liệu từ dòng 2, cột đầu tiên là mã (ID). Thứ tự cột không quan trọng: mọi bên
 đọc/ghi đều tìm cột theo **tên tiêu đề**. Không đổi tên tab hoặc tên cột.
 

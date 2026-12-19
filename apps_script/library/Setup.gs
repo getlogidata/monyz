@@ -332,8 +332,37 @@ function setup() {
   // để không bỏ qua bước chuyển đổi dữ liệu nào.
   if (getSchemaVersion(ss) === 0) setSchemaVersion_(ss, MONYZ_SCHEMA_VERSION);
   else setSetting_('schema_version', getSchemaVersion(ss), ss); // file cũ chưa có khoá ở Cài đặt
+  orderTabs_(ss);
   ss.setActiveSheet(ss.getSheetByName(schemaTab_('settings').name));
   return report;
+}
+
+/**
+ * Thứ tự tab: hay xem / hay sửa đứng trước. Dashboard (xem hằng ngày) → Giao dịch (ghi hằng ngày) → Kiểm tra (xem sau
+ * khi ghi) → Kế hoạch hũ (đầu tháng) → Định giá (định kì) → nợ, tài sản → báo cáo BC (xem khi cần) → các tab khai báo
+ * ít sửa (Tài khoản, Hũ, Mục tiêu phân bổ, Cài đặt). Tab khác (người dùng tự thêm) giữ thứ tự cũ, xếp cuối.
+ */
+var MONYZ_TAB_ORDER = ['Dashboard', 'Giao dịch', 'Kiểm tra', 'Kế hoạch hũ', 'Định giá', 'Khoản vay', 'Lịch kì vay',
+  'Tài sản', 'BC Tổng quan', 'BC Cảnh báo', 'BC Thu chi tháng', 'BC Kế hoạch hũ', 'BC Danh mục', 'BC Phân bổ',
+  'BC Tăng trưởng', 'BC Vay nợ', 'Tài khoản', 'Hũ', 'Mục tiêu phân bổ', 'Cài đặt'];
+
+/** Thứ tự đích (thuần, test bằng node): names = tên tab hiện có theo thứ tự hiện tại. */
+function tabOrder_(names) {
+  var known = MONYZ_TAB_ORDER.filter(function (n) { return names.indexOf(n) >= 0; });
+  return known.concat(names.filter(function (n) { return MONYZ_TAB_ORDER.indexOf(n) < 0; }));
+}
+
+/** Sắp xếp tab theo MONYZ_TAB_ORDER; chỉ di chuyển tab lệch chỗ, giữ nguyên tab đang mở. */
+function orderTabs_(ss) {
+  var active = ss.getActiveSheet();
+  var want = tabOrder_(ss.getSheets().map(function (sh) { return sh.getName(); }));
+  want.forEach(function (name, i) {
+    var sheets = ss.getSheets();
+    if (sheets[i] && sheets[i].getName() === name) return;
+    ss.setActiveSheet(ss.getSheetByName(name));
+    ss.moveActiveSheet(i + 1);
+  });
+  if (active) ss.setActiveSheet(active);
 }
 
 /** Bản cho menu: chạy setup() rồi báo kết quả. */

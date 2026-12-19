@@ -311,6 +311,7 @@ function refreshReports(ss, date) {
 
   dbWrite_(ss, r, sub, r.alerts.length + issues.length);
   rpWriteAssetStatus_(ss, r.status);
+  orderTabs_(ss); // tab BC mới tạo nằm cuối: đưa về đúng chỗ (Setup.gs, MONYZ_TAB_ORDER)
   return { day: r.day, seconds: Math.round((Date.now() - t0) / 100) / 10, alerts: r.alerts.length + issues.length,
     net_worth: Math.round(r.totals.net_worth), holdings: r.holdings.length };
 }
