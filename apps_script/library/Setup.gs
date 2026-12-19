@@ -722,7 +722,25 @@ function colLetter_(n) {
   return s;
 }
 
-/** Chuỗi công thức mảng {"a","b"} (cú pháp en_US, dùng được với setFormula ở mọi locale). */
+/**
+ * Ghi công thức viết theo cú pháp en_US (dấu phẩy ngăn đối số, {"a","b"}). setFormula đọc công thức theo locale của
+ * file: sổ vi_VN cần dấu chấm phẩy, nên ghi thẳng sẽ ra #ERROR! (thấy khi nâng cấp file DEV, T329). Tạm đổi locale sang
+ * en_US, ghi, rồi trả lại: Sheets lưu công thức dạng nội bộ, đổi locale chỉ đổi cách hiển thị.
+ * items: [[Range, công thức], ...].
+ */
+function setFormulasEn_(ss, items) {
+  var loc = ss.getSpreadsheetLocale();
+  var swap = !/^en(_|$)/.test(loc);
+  if (swap) ss.setSpreadsheetLocale('en_US');
+  try {
+    items.forEach(function (it) { it[0].setFormula(it[1]); });
+    SpreadsheetApp.flush();
+  } finally {
+    if (swap) { ss.setSpreadsheetLocale(loc); SpreadsheetApp.flush(); }
+  }
+}
+
+/** Chuỗi công thức mảng {"a","b"} (cú pháp en_US, ghi bằng setFormulasEn_). */
 function fxList_(arr) {
   return '{' + arr.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',') + '}';
 }
@@ -804,13 +822,16 @@ function ensureCheckTab_(ss) {
   };
   var F = MONYZ_CHECK_FIRST_ROW;
   sh.getRange('A1').setValue('Số dòng lỗi').setFontWeight('bold');
-  sh.getRange('B1').setFormula('=COUNTIF(D' + F + ':D,"?*")').setFontWeight('bold').setFontSize(14);
-  sh.getRange('C1').setFormula('=IF(B1=0,"Không thấy lỗi","Có "&B1&" dòng cần sửa: xem bảng dưới")');
+  sh.getRange('B1').setFontWeight('bold').setFontSize(14);
   sh.getRange('A2').setValue('Tự tính bằng công thức, không sửa tay. Sửa ở tab gốc (cột Dòng = số dòng trên tab đó) thì bảng tự cập nhật.')
     .setFontColor('#666666').setFontStyle('italic');
   sh.getRange(F - 1, 1, 1, 4).setValues([['Tab', 'Dòng', 'Mã', 'Lỗi']])
     .setFontWeight('bold').setBackground('#263238').setFontColor('#ffffff');
-  sh.getRange(F, 1).setFormula(checkFormula_(colOf));
+  setFormulasEn_(ss, [
+    [sh.getRange('B1'), '=COUNTIF(D' + F + ':D,"?*")'],
+    [sh.getRange('C1'), '=IF(B1=0,"Không thấy lỗi","Có "&B1&" dòng cần sửa: xem bảng dưới")'],
+    [sh.getRange(F, 1), checkFormula_(colOf)]
+  ]);
   sh.setColumnWidth(1, 130); sh.setColumnWidth(2, 60); sh.setColumnWidth(3, 110); sh.setColumnWidth(4, 520);
   sh.setFrozenRows(F - 1);
   var red = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B$1>0').setFontColor('#c62828')

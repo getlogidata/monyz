@@ -149,7 +149,7 @@ var DB_HELP_COL = 20;     // cột T: bảng tính phụ
 
 /**
  * Công thức vùng số chính: { 'A6': '=...', ... }. ref(tabKey, key) → "'Tab'!X2:X". Thuần (không gọi Sheets).
- * Cú pháp en_US (dấu phẩy ngăn đối số) như setFormula của Apps Script.
+ * Cú pháp en_US (dấu phẩy ngăn đối số); ghi bằng setFormulasEn_ (Setup.gs) để đúng ở mọi locale.
  */
 function dbFormulas_(ref) {
   var R = function (tab, keys) { var o = {}; keys.forEach(function (k) { o[k] = ref(tab, k); }); return o; };
@@ -306,7 +306,7 @@ function dbEnsureFormulaZone_(ss) {
   sh.getRange(3, 33, sh.getMaxRows() - 2, 1).setNumberFormat(DB_FMT.vnd);
   sh.getRange(3, 37, sh.getMaxRows() - 2, 1).setNumberFormat(DB_FMT.vnd);
 
-  Object.keys(f).forEach(function (a1) { sh.getRange(a1).setFormula(f[a1]); });
+  setFormulasEn_(ss, Object.keys(f).map(function (a1) { return [sh.getRange(a1), f[a1]]; }));
 
   var red = function (rg, cond) {
     return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(cond).setFontColor('#c62828').setRanges([sh.getRange(rg)]).build();
