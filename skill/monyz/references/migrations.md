@@ -42,6 +42,10 @@
    mình vẫn tính số cho bạn trong chat."
 3. **Cài đặt:** thêm dòng `Phiên bản cấu trúc | 2` (hoặc sửa ô Giá trị nếu đã có).
 
+Đã thử 2026-12-19 trên bản sao sổ mẫu hạ về cấu trúc 1: tab chép sang tên `Bản sao của Kiểm tra`, nằm cuối danh sách tab
+(để nguyên được); sau khi đổi tên, B1 = 0, thêm một dòng sai thì B1 = 1 và bảng chỉ đúng dòng đó (công thức đọc dữ liệu
+của sổ đích).
+
 Cấu trúc 1 → 2 **không đổi cột** của các tab dữ liệu, nên ghi giao dịch được ngay sau bước 3, kể cả khi bước 1 phải bỏ dở.
 
 ## 3. Sổ mới hơn skill
