@@ -35,7 +35,7 @@ def render():
 if __name__ == "__main__":
     text = render()
     if "--check" in sys.argv:
-        ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        ok = OUT.exists() and OUT.read_text(encoding="utf-8").replace("\r\n", "\n") == text  # git Windows có thể đổi CRLF
         print("MascotSvg.gs khớp SVG" if ok else "MascotSvg.gs lệch: chạy python scripts/gen_mascot_gs.py")
         sys.exit(0 if ok else 1)
     OUT.write_text(text, encoding="utf-8", newline="\n")
