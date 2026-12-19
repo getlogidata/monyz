@@ -316,7 +316,7 @@ figure{{margin:0;text-align:center}} figure img{{width:180px}} figcaption{{color
 .fav img{{image-rendering:auto}}
 </style></head><body><main>
 <section><img src="logo.svg" alt="monyz" style="height:88px">
-<h1 style="margin-top:var(--mz-s-5)">Chia trước cho yên, tiêu sau cho vui.</h1>
+<h1 style="margin-top:var(--mz-s-5)">Chia trước cho yên tiêu sau cho vui</h1>
 <p class="muted">monyz là người bạn tài chính trong Claude/ChatGPT: lương về chia hũ giúp bạn, khoản lớn chỉ cần nói một câu, cùng bạn lập kế hoạch bền vững.</p>
 <p class="row"><a class="btn" href="#">Cài monyz miễn phí</a><a class="btn ghost" href="#">Xem monyz làm được gì</a></p></section>
 <section><h2>Logo</h2><div class="row">
@@ -342,7 +342,7 @@ def build_pngs():
 display:flex;align-items:center;gap:24px;padding:0 72px;box-sizing:border-box;color:var(--mz-c-ink)}}
 .t{{flex:1}} h1{{font-size:62px;line-height:1.14;font-weight:800;margin:36px 0 22px;letter-spacing:-.5px;white-space:nowrap}}
 p{{font-size:27px;color:var(--mz-c-muted);margin:0;line-height:1.4;white-space:nowrap}}</style></head><body>
-<div class="t"><img src="logo.svg" style="height:84px"><h1>Chia trước cho yên,<br>tiêu sau cho vui.</h1>
+<div class="t"><img src="logo.svg" style="height:84px"><h1>Chia trước cho yên<br>tiêu sau cho vui</h1>
 <p>Người bạn tài chính: bạn kể đôi câu, tiền đâu vào đấy.</p></div><img src="monyz-chao.svg" style="width:320px;flex-shrink:0"></body></html>"""
     (HERE / "_og.html").write_text(og, encoding="utf-8")
     with sync_playwright() as p:
