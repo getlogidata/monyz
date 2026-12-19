@@ -75,10 +75,12 @@ section.tight{padding:var(--mz-s-7) 0}
 
 /* Hero */
 .hero{padding:var(--mz-s-7) 0 var(--mz-s-8)}
-.hero h1 .nw{white-space:nowrap}
+.hero h1 .nw{display:block;white-space:nowrap}
 .hero{padding-top:var(--mz-s-6)}
-.hero .chat{margin-top:44px;padding:var(--mz-s-4);gap:var(--mz-s-2)}
-.hero .chat .char{width:76px;top:-56px;right:20px}
+.hero .chat{padding:var(--mz-s-4);gap:var(--mz-s-2);margin-bottom:40px}
+.hero .chat .char{width:180px;top:auto;right:auto;left:-96px;bottom:-44px;filter:drop-shadow(0 6px 10px rgba(35,48,46,.12))}
+.hero .chat .msg.mz:last-child{margin-left:84px}
+@media (max-width:860px){.hero .chat{margin-top:var(--mz-s-3)}.hero .chat .char{width:112px;left:-12px;bottom:-36px}.hero .chat .msg.mz:last-child{margin-left:96px}}
 .hero .chat .msg{padding:8px 12px;font-size:var(--mz-fs-xs);line-height:1.5}
 .hero .chat table{font-size:var(--mz-fs-xs)}
 .hero .chat th,.hero .chat td{padding:3px 8px}
