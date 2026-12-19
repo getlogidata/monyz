@@ -5,6 +5,8 @@ description: Sổ tài chính cá nhân/gia đình monyz trên Google Sheets. D�
 
 # monyz: ghi sổ và tư vấn tài chính trên Google Sheets
 
+skill_version: 0.1.0 · hiểu sổ tới cấu trúc 2 (`schema_version`, xem [schema.md](references/schema.md))
+
 Mỗi file Google Sheets là **một sổ** (một người hoặc một hộ). Tên sổ nằm ở tab `Cài đặt` → khoá `Tên sổ`.
 Người dùng thường không biết kỹ thuật: nói tiếng Việt đời thường, tránh thuật ngữ, số tiền viết dạng `13.375.000 đ` hoặc `13,4 triệu`.
 
@@ -13,6 +15,7 @@ Chuẩn dữ liệu: [cấu trúc dữ liệu sổ monyz](https://github.com/get
 | File | Đọc khi |
 |---|---|
 | [references/schema.md](references/schema.md) | **Kiểm sổ đầu phiên** (§1.1): danh sách tab + cột bắt buộc, kiểu, mã GD |
+| [references/migrations.md](references/migrations.md) | Sổ cũ hơn skill (§1.1 bước 2): nâng cấp sổ; sổ mới hơn skill: câu báo cài lại |
 | [references/mapping_giao_dich.md](references/mapping_giao_dich.md) | Ghi giao dịch bằng lời: câu nói → dòng Giao dịch cho cả 17 loại |
 | [references/cong_thuc.md](references/cong_thuc.md) | Trả lời số dư, tài sản ròng, dư nợ, thu chi, dự phòng, tháp; tự tính khi chưa có tab báo cáo |
 | [references/playbook_ke_hoach_6_thang.md](references/playbook_ke_hoach_6_thang.md) | "Kế hoạch 6 tháng tới", "nợ nào trả trước", "dư tiền thì làm gì" |
@@ -78,8 +81,8 @@ Ghi qua connector thì Sheets **không chặn** dữ liệu sai, nên skill tự
 
 1. Đọc **dòng 1** của mọi tab trong sổ (một lần đọc nhiều vùng). So với [schema.md](references/schema.md) §1: đủ tab, mỗi tab đủ các cột đúng từng chữ. Cột thừa thì bỏ qua.
 2. Đọc tab `Cài đặt`, khoá `Phiên bản cấu trúc` (không có = cấu trúc 1). So với cấu trúc skill hiểu (ghi đầu schema.md):
-   - sổ **mới hơn** skill → **không ghi**; báo "skill monyz của bạn cũ hơn sổ, cài lại skill bằng link để cập nhật";
-   - sổ **cũ hơn** skill → vẫn đọc được; trước khi ghi, đề nghị nâng cấp sổ (menu monyz → Nâng cấp cấu trúc dữ liệu).
+   - sổ **mới hơn** skill → **không ghi**; báo cài lại skill bằng link (câu mẫu ở [migrations.md](references/migrations.md) §3);
+   - sổ **cũ hơn** skill → vẫn đọc được; trước khi ghi, đề nghị nâng cấp sổ theo [migrations.md](references/migrations.md) (menu monyz, hoặc skill tự nâng qua connector khi người dùng đồng ý).
 3. **Thiếu tab hoặc thiếu cột → dừng, không ghi dòng nào.** Báo đúng tab và cột thiếu, vd. "Tab Giao dịch thiếu cột `Phần lãi`. Mình chưa ghi gì để khỏi lệch sổ. Bạn kiểm lại tên cột (có thể bị đổi tên hoặc xoá), hoặc chạy menu monyz → Cài đặt / cập nhật cấu trúc sổ." Không tự thêm/đổi tên cột, không ghi "tạm" vào cột khác.
 4. Đọc `Kiểm tra!B1`: khác 0 thì báo số dòng lỗi có sẵn (không chặn ghi, nhưng nói trước để không lẫn với dòng mới).
 5. Đạt cả 4 bước thì ghi bình thường; nhớ kết quả cho cả cuộc chat, không kiểm lại mỗi lần ghi.
