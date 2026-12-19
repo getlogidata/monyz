@@ -31,6 +31,15 @@ function monyzShowVersion() {
   monyz.showVersion();
 }
 
+function monyzDashboard() {
+  monyz.dashboardFromMenu();
+}
+
+// Dashboard (T310): nút "Tải lại" của trang gọi qua google.script.run (chỉ gọi được hàm của file này)
+function dashboardData(id) {
+  return monyz.dashboardData(id);
+}
+
 function monyzQuickEntry() {
   var url = null;
   try { url = ScriptApp.getService().getUrl(); } catch (e) {}
@@ -40,7 +49,7 @@ function monyzQuickEntry() {
 // --- Nhập nhanh (T216): Web App + các hàm trang gọi qua google.script.run (chỉ gọi được hàm của file này)
 
 function doGet(e) {
-  return monyz.quickEntryPage();
+  return monyz.dashboardPage();
 }
 
 function qeBootstrap() {

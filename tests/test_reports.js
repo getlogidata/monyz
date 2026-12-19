@@ -117,6 +117,24 @@ function compare(name, dir) {
   const tsum = r.book.targets.filter(t => t.dimension === 'Lớp tài sản').reduce((s, t) => s + t.target_pct, 0);
   if (Math.abs(tsum - 1) < 1e-9) assert.ok(Math.abs(db.tiers.reduce((s, x) => s + x[2], 0) - r.allocation.tiers.total) <= 4, `${name} dashboard: Σ mong muốn = tổng`), n++;
   assert.ok(db.flows.length <= 12 && db.growth.length <= 24); n++;
+  // Dashboard HTML (T310): cùng số với báo cáo, dữ liệu gửi được qua google.script.run (không Date/NaN)
+  const pg = ctx.dbPageModel_(r, 0);
+  const plain = (v, at) => {
+    if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
+    if (typeof v === 'number') { assert.ok(isFinite(v), `${name} trang: ${at} không hữu hạn`); return; }
+    assert.ok(typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Date]', `${name} trang: ${at} kiểu ${typeof v}`);
+    for (const k of Object.keys(v)) plain(v[k], at + '.' + k);
+  };
+  plain(pg, 'model'); n++;
+  assert.strictEqual(pg.months.length, 12); assert.strictEqual(pg.months[11], pg.month); n++;
+  near(pg.kpi.net_worth, r.totals.net_worth, `${name} trang: tài sản ròng`);
+  near(pg.net_worth[11].net_worth, r.totals.net_worth, `${name} trang: điểm cuối biểu đồ = tài sản ròng hôm nay`);
+  for (const k of Object.keys(pg.jars)) {
+    const g = pg.monthly[k] ? Object.values(pg.monthly[k].groups).reduce((s, x) => s + x, 0) : 0;
+    assert.ok(Math.abs(pg.jars[k].reduce((s, j) => s + j.actual, 0) - g) <= pg.jars[k].length + 6, `${name} trang ${k}: Σ hũ thực tế = Σ nhóm`); n++;
+  }
+  assert.ok(pg.upcoming.every((u, i, a) => u.days > 0 && (!i || a[i - 1].date <= u.date)), `${name} trang: kì sắp tới sau hôm nay, theo ngày`); n++;
+  near(pg.debts.filter(x => x.direction === 'Đi vay').reduce((s, x) => s + x.outstanding, 0), r.totals.total_debt, `${name} trang: Σ dư nợ`);
   console.log(`OK ${name} (${iso(d)}): ${n - n0} phép so; tài sản ròng ${Math.round(r.totals.net_worth).toLocaleString('vi-VN')}, ` +
     `${r.growth.length} tháng tăng trưởng, ${r.holdings.length} tài sản đang giữ, ${r.alerts.length} cảnh báo`);
 }

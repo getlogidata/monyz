@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --ink: #1f2933; --muted: #6b7680; --line: #e3e7eb; --soft: #eef1f4;
+    --pri: #1e6b52; --pri-soft: #d7ebe2; --plan: #b8c2cc; --bad: #b42318; --bad-soft: #fdecec; --warn: #8a5300;
+    --warn-soft: #fff4e0; --good: #1e7a4c; --blue: #2f6fb0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 12px 12px 40px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 2px 2px 10px; }
+  header h1 { font-size: 19px; margin: 0; font-weight: 680; }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 12px;
+    font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .btn:disabled { opacity: .5; }
+  .months { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+  .months::-webkit-scrollbar { display: none; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font: inherit;
+    font-size: 13.5px; cursor: pointer; white-space: nowrap; color: var(--ink); }
+  .chip.on { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600; }
+  .chip.empty { color: var(--muted); }
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+  .card h2 { font-size: 14px; margin: 0 0 8px; font-weight: 650; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .card h2 small { font-weight: 500; }
+  .kpis { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 760px) { .kpis { grid-template-columns: repeat(6, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 20px; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -.2px; margin-top: 2px; }
+  .kpi .s { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .kpi.main { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .kpi.main .l, .kpi.main .s { color: #d7ebe2; }
+  .bad { color: var(--bad) !important; } .good { color: var(--good) !important; }
+  .rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; }
+  @media (min-width: 760px) { .rows { grid-template-columns: repeat(4, 1fr); } }
+  .rows div .l { font-size: 12px; color: var(--muted); }
+  .rows div .v { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .jar { padding: 7px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .jar:first-child { border-top: 0; }
+  .jar .top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .jar .top .n { font-weight: 600; } .jar .top .n small { color: var(--muted); font-weight: 400; }
+  .jar .top .a { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { position: relative; height: 10px; background: var(--soft); border-radius: 99px; margin-top: 5px; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pri); border-radius: 99px; }
+  .bar i.over { background: var(--bad); }
+  .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #33404d; }
+  .jar .more { display: none; font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .jar.open .more { display: block; }
+  .legend { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px;
+    vertical-align: -1px; background: var(--c); }
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .tip { font-size: 13px; color: var(--muted); min-height: 19px; font-variant-numeric: tabular-nums; }
+  .tip b { color: var(--ink); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .list li:first-child { border-top: 0; }
+  .list .m { color: var(--muted); font-size: 12.5px; }
+  .list .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .note { border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; }
+  .note.err { background: var(--bad-soft); color: var(--bad); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note a { color: inherit; }
+  .phone { font-size: 13px; color: var(--muted); }
+  .phone input { width: 100%; font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 14px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body class="<?= mode ?>">
+<div class="wrap">
+  <header>
+    <div><h1 id="book">monyz</h1><div class="sub" id="sub"></div></div>
+    <button class="btn" id="reload" type="button">Tải lại</button>
+  </header>
+  <div id="msg"></div>
+  <div id="main" style="display:none">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card" style="margin-top:10px">
+      <h2><span>Tháng</span><small id="mlabel"></small></h2>
+      <div class="months" id="months"></div>
+      <div class="rows" id="mrows"></div>
+    </div>
+
+    <div class="grid two" style="margin-top:10px">
+      <div class="card"><h2><span>Hũ so với kế hoạch</span><small>bấm một hũ để xem chi tiết</small></h2>
+        <div id="jars"></div>
+        <div class="legend"><span style="--c:var(--pri)">Đã chia vào hũ</span><span style="--c:#33404d">Kế hoạch</span><span style="--c:var(--bad)">Vượt kế hoạch</span></div>
+      </div>
+      <div class="card"><h2><span>Tài sản ròng 12 tháng</span><small>chạm vào biểu đồ</small></h2>
+        <div id="nw"></div><div class="tip" id="nwtip"></div>
+      </div>
+      <div class="card"><h2><span>Tháp tài sản</span><small>hiện tại so với mong muốn</small></h2>
+        <div id="tiers"></div>
+        <div class="legend"><span style="--c:var(--blue)">Hiện tại</span><span style="--c:#33404d">Mong muốn</span></div>
+      </div>
+      <div class="card"><h2><span>Dư nợ</span><small id="debttotal"></small></h2><ul class="list" id="debts"></ul></div>
+      <div class="card"><h2><span>Kì vay, đáo hạn sắp tới</span></h2><ul class="list" id="upcoming"></ul></div>
+      <div class="card"><h2><span>Cảnh báo</span></h2><ul class="list" id="alerts"></ul></div>
+    </div>
+    <div class="card phone" id="phone" style="margin-top:10px;display:none">
+      Mở trên điện thoại (thêm ra màn hình chính để dùng như app):
+      <input id="phoneurl" readonly onclick="this.select()">
+    </div>
+  </div>
+  <footer>monyz · số tự tính từ sổ của bạn mỗi lần mở trang · <a id="sheet" href="#" target="_blank">mở sổ</a></footer>
+</div>
+<script>
+var SS_ID = <?!= ssIdJson ?>;
+var PHONE_URL = <?!= phoneJson ?>;
+var INIT = <?!= initJson ?>;
+var D = null, MONTH = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function full(n) { return n == null ? '-' : Math.round(n).toLocaleString('vi-VN') + ' đ'; }
+function short(n) {
+  if (n == null) return '-';
+  var a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 1e9) return s + (a / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: a >= 1e10 ? 1 : 2 }) + ' tỷ';
+  if (a >= 1e6) return s + (a / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: a >= 1e8 ? 0 : 1 }) + ' tr';
+  if (a >= 1e3) return s + Math.round(a / 1e3).toLocaleString('vi-VN') + 'k';
+  return s + Math.round(a);
+}
+function pct(x) { return x == null ? '-' : (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'; }
+function mLabel(k) { return k ? k.slice(5, 7) + '/' + k.slice(0, 4) : ''; }
+function dLabel(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
+
+function render(data) {
+  D = data;
+  $('book').textContent = D.book;
+  document.title = 'monyz - ' + D.book;
+  $('sub').textContent = 'Tính tới ' + dLabel(D.day) + (D.updated ? ' · mở lúc ' + D.updated : '');
+  $('sheet').href = D.sheet_url || '#';
+  $('msg').innerHTML = '';
+  if (D.check_errors) {
+    $('msg').innerHTML = '<div class="note err">Sổ có ' + D.check_errors + ' dòng sai (tab Kiểm tra). Số bên dưới có thể chưa đúng cho tới khi sửa.' +
+      (D.sheet_url ? ' <a href="' + esc(D.sheet_url) + '" target="_blank">Mở sổ</a>' : '') + '</div>';
+  }
+  if (!MONTH || D.months.indexOf(MONTH) < 0) MONTH = D.monthly[D.month] ? D.month : (D.data_month || D.month);
+  renderKpis(); renderMonths(); renderMonth(); renderNetWorth(); renderTiers(); renderDebts(); renderUpcoming(); renderAlerts();
+  if (PHONE_URL && document.body.className === 'dialog') { $('phone').style.display = ''; $('phoneurl').value = PHONE_URL; }
+  $('main').style.display = '';
+}
+
+function renderKpis() {
+  var k = D.kpi;
+  var rm = k.reserve_months, rt = k.reserve_target;
+  var cards = [
+    ['main', 'Tài sản ròng', short(k.net_worth), full(k.net_worth)],
+    ['', 'Tổng tài sản', short(k.total_assets), k.held_for ? 'không gồm ' + short(k.held_for) + ' giữ hộ' : ''],
+    ['', 'Tổng dư nợ', short(k.total_debt), k.de_total != null ? 'nợ / tài sản ròng ' + k.de_total.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : ''],
+    ['', 'Vốn chủ đầu tư', short(k.invest_equity), ''],
+    [rm != null && rt && rm < rt ? 'warn' : '', 'Dự phòng đủ', rm == null ? '-' : rm.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tháng',
+      short(k.reserve) + (rt ? ' · mục tiêu ' + rt + ' tháng' : '')],
+    ['', 'Dòng sai trong sổ', D.check_errors == null ? '-' : String(D.check_errors), D.check_errors == null ? 'sổ chưa có tab Kiểm tra' : 'tab Kiểm tra']
+  ];
+  $('kpis').innerHTML = cards.map(function (c) {
+    var bad = c[0] === 'warn' || (c[1] === 'Dòng sai trong sổ' && D.check_errors) ? ' bad' : '';
+    return '<div class="kpi ' + (c[0] === 'main' ? 'main' : '') + '"><div class="l">' + esc(c[1]) + '</div><div class="v' + bad + '" title="' +
+      esc(c[3]) + '">' + esc(c[2]) + '</div><div class="s">' + esc(c[3]) + '</div></div>';
+  }).join('');
+}
+
+function renderMonths() {
+  $('months').innerHTML = D.months.slice().reverse().map(function (m) {
+    var has = !!D.monthly[m] || !!(D.jars[m] && D.jars[m].length);
+    return '<button type="button" class="chip' + (m === MONTH ? ' on' : '') + (has ? '' : ' empty') + '" data-m="' + m + '">' +
+      (m === D.month ? 'Tháng này' : mLabel(m)) + '</button>';
+  }).join('');
+  Array.prototype.forEach.call($('months').querySelectorAll('.chip'), function (b) {
+    b.onclick = function () { MONTH = b.getAttribute('data-m'); renderMonths(); renderMonth(); };
+  });
+}
+
+function renderMonth() {
+  $('mlabel').textContent = 'Tháng ' + mLabel(MONTH);
+  var q = D.monthly[MONTH];
+  if (!q) { $('mrows').innerHTML = '<div class="empty" style="grid-column:1/-1">Tháng này chưa có thu hay chia hũ nào.</div>'; }
+  else {
+    var st = D.kpi.saving_target;
+    var ok = q.saving_ok === true ? ' good' : q.saving_ok === false ? ' bad' : '';
+    $('mrows').innerHTML = [
+      ['Thu', short(q.income), full(q.income)], ['Chi tiêu (hũ tiêu dùng)', short(q.consume), full(q.consume)],
+      ['Tích luỹ (Dự phòng + Đầu tư)', short(q.save), full(q.save)], ['Trả nợ', short(q.repay), full(q.repay)]
+    ].map(function (x) { return '<div><div class="l">' + x[0] + '</div><div class="v" title="' + x[2] + '">' + x[1] + '</div></div>'; }).join('') +
+      '<div style="grid-column:1/-1"><div class="l">Tỉ lệ tiết kiệm thực' + (st != null ? ' (mục tiêu ' + pct(st) + ')' : '') + '</div>' +
+      '<div class="v' + ok + '">' + pct(q.saving_ratio) + '</div></div>';
+  }
+  var js = D.jars[MONTH] || [];
+  if (!js.length) { $('jars').innerHTML = '<div class="empty">Chưa có kế hoạch hũ hay khoản chia hũ nào trong tháng ' + mLabel(MONTH) + '.</div>'; return; }
+  var max = Math.max.apply(null, js.map(function (j) { return Math.max(j.actual || 0, j.planned || 0); }).concat([1]));
+  $('jars').innerHTML = js.map(function (j, i) {
+    var over = j.planned != null && j.actual > j.planned + 1;
+    var w = Math.min(100, (j.actual || 0) / max * 100), p = j.planned != null ? Math.min(100, j.planned / max * 100) : null;
+    var right = short(j.actual) + (j.planned != null ? ' / ' + short(j.planned) : '');
+    var more = 'Đã chia vào hũ: ' + full(j.actual) + (j.planned != null ? ' · kế hoạch ' + full(j.planned) +
+      ' (' + (j.actual - j.planned >= 0 ? 'vượt ' : 'còn thiếu ') + full(Math.abs(j.actual - j.planned)) + ')' : ' · chưa có kế hoạch') +
+      (j.expense ? '<br>Khoản chi lớn đã ghi: ' + full(j.expense) : '') +
+      (j.nature === 'Tiêu dùng' ? '<br>Còn trong hũ sau khoản chi lớn: ' + full(j.left) : '');
+    return '<div class="jar" data-i="' + i + '"><div class="top"><span class="n">' + esc(j.name) + ' <small>' + esc(j.group) + '</small></span>' +
+      '<span class="a' + (over ? ' bad' : '') + '">' + right + '</span></div><div class="bar"><i class="' + (over ? 'over' : '') +
+      '" style="width:' + w + '%"></i>' + (p != null ? '<b style="left:calc(' + p + '% - 1px)"></b>' : '') + '</div>' +
+      '<div class="more">' + more + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call($('jars').querySelectorAll('.jar'), function (el) {
+    el.onclick = function () { el.classList.toggle('open'); };
+  });
+}
+
+function renderNetWorth() {
+  var pts = D.net_worth, W = 600, H = 220, L = 8, R = 8, T = 16, B = 26;
+  var vals = pts.map(function (p) { return p.net_worth || 0; });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var pad = Math.max((hi - lo) * 0.15, Math.abs(hi) * 0.02, 1);
+  lo = lo >= 0 ? Math.max(0, lo - pad) : lo - pad; hi += pad;
+  var x = function (i) { return L + i * (W - L - R) / Math.max(1, pts.length - 1); };
+  var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.net_worth || 0).toFixed(1); }).join(' ');
+  var area = line + ' L' + x(pts.length - 1).toFixed(1) + ' ' + y(lo) + ' L' + x(0) + ' ' + y(lo) + ' Z';
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" id="nwsvg" role="img" aria-label="Tài sản ròng 12 tháng">';
+  if (lo < 0) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#c9d1d8" stroke-dasharray="4 4"/>';
+  s += '<path d="' + area + '" fill="#d7ebe2" opacity=".7"/><path d="' + line + '" fill="none" stroke="#1e6b52" stroke-width="2.5"/>';
+  pts.forEach(function (p, i) {
+    if (i % 2 === (pts.length - 1) % 2) s += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="12" fill="#6b7680" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + p.month.slice(5, 7) + '/' + p.month.slice(2, 4) + '</text>';
+  });
+  s += '<circle id="nwdot" r="5" fill="#1e6b52" stroke="#fff" stroke-width="2" cx="' + x(pts.length - 1) + '" cy="' + y(vals[vals.length - 1]) + '"/>';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent" id="nwhit"/></svg>';
+  $('nw').innerHTML = s;
+  var show = function (i) {
+    var p = pts[i];
+    $('nwdot').setAttribute('cx', x(i)); $('nwdot').setAttribute('cy', y(p.net_worth || 0));
+    $('nwtip').innerHTML = (i === pts.length - 1 ? 'Hôm nay' : 'Cuối tháng ' + mLabel(p.month)) + ': <b>' + full(p.net_worth) +
+      '</b> · tài sản ' + short(p.assets) + ' · nợ ' + short(p.debt);
+  };
+  var pick = function (ev) {
+    var svg = $('nwsvg'), r = svg.getBoundingClientRect();
+    var cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    show(Math.max(0, Math.min(pts.length - 1, Math.round((cx - L) / ((W - L - R) / Math.max(1, pts.length - 1))))));
+  };
+  $('nwhit').addEventListener('mousemove', pick); $('nwhit').addEventListener('click', pick);
+  $('nwhit').addEventListener('touchstart', pick, { passive: true }); $('nwhit').addEventListener('touchmove', pick, { passive: true });
+  show(pts.length - 1);
+}
+
+function renderTiers() {
+  var ts = D.tiers;
+  if (!ts.length) { $('tiers').innerHTML = '<div class="empty">Chưa có tài sản trong hũ Đầu tư / Dự phòng.</div>'; return; }
+  $('tiers').innerHTML = ts.map(function (t) {
+    var cur = (t.share || 0) * 100, tg = t.target != null ? t.target * 100 : null;
+    var gap = t.target_value != null ? t.target_value - t.value : null;
+    var hint = gap == null ? 'chưa đặt mong muốn' : Math.abs(gap) < 1e6 ? 'đúng mong muốn' : (gap > 0 ? 'thiếu ' : 'dư ') + short(Math.abs(gap));
+    return '<div class="jar" style="cursor:default"><div class="top"><span class="n">' + esc(t.key) + '</span><span class="a">' + pct(t.share) +
+      (tg != null ? ' / ' + pct(t.target) : '') + '</span></div><div class="bar"><i style="width:' + Math.min(100, cur) + '%;background:var(--blue)"></i>' +
+      (tg != null ? '<b style="left:calc(' + Math.min(100, tg) + '% - 1px)"></b>' : '') + '</div><div class="m" style="font-size:12.5px;color:var(--muted);margin-top:3px">' +
+      short(t.value) + ' · ' + hint + '</div></div>';
+  }).join('');
+}
+
+function renderDebts() {
+  var ds = D.debts;
+  $('debttotal').textContent = D.kpi.total_debt ? 'đang vay ' + short(D.kpi.total_debt) : '';
+  if (!ds.length) { $('debts').innerHTML = '<li class="empty">Không có khoản vay nào còn dư nợ.</li>'; return; }
+  $('debts').innerHTML = ds.map(function (d) {
+    var paid = d.disbursed ? Math.max(0, Math.min(1, d.paid / d.disbursed)) : 0;
+    return '<li><div style="flex:1;min-width:0"><div>' + esc(d.party) + ' <span class="m">' + esc(d.id) + ' · ' + esc(d.direction) +
+      (d.rate ? ' · ' + pct(d.rate) + '/năm' : '') + '</span></div><div class="bar" style="height:6px"><i style="width:' + (paid * 100) +
+      '%;background:' + (d.direction === 'Đi vay' ? 'var(--pri)' : 'var(--blue)') + '"></i></div><div class="m">' +
+      (d.direction === 'Đi vay' ? 'đã trả ' : 'đã thu ') + pct(paid) + ' gốc' + (d.next_due ? ' · kì tới ' + dLabel(d.next_due) : '') +
+      (d.interest_outstanding > 1 ? ' · <span class="bad">lãi đến hạn ' + short(d.interest_outstanding) + '</span>' : '') +
+      '</div></div><div class="r"><b>' + short(d.outstanding) + '</b><div class="m">' + (d.direction === 'Đi vay' ? 'còn nợ' : 'còn phải thu') + '</div></div></li>';
+  }).join('');
+}
+
+function renderUpcoming() {
+  var us = D.upcoming;
+  if (!us.length) { $('upcoming').innerHTML = '<li class="empty">Không có kì vay hay tài sản đáo hạn trong 60 ngày tới.</li>'; return; }
+  $('upcoming').innerHTML = us.map(function (u) {
+    var amt = (u.principal || 0) + (u.interest || 0);
+    return '<li><div><div>' + esc(u.kind) + ': ' + esc(u.name) + '</div><div class="m">' + dLabel(u.date) + ' · còn ' + u.days + ' ngày' +
+      (u.interest ? ' · lãi ' + short(u.interest) : '') + '</div></div><div class="r' + (u.days <= 7 ? ' bad' : '') + '">' +
+      (amt ? short(amt) : '') + '</div></li>';
+  }).join('');
+}
+
+function renderAlerts() {
+  var as = D.alerts.slice();
+  if (!as.length && !D.check_errors) { $('alerts').innerHTML = '<li class="empty">Không có cảnh báo. Đâu vào đấy rồi.</li>'; return; }
+  var html = '';
+  if (D.check_errors) html += '<li><div><div class="bad">Sổ có ' + D.check_errors + ' dòng sai</div><div class="m">xem tab Kiểm tra trong sổ</div></div></li>';
+  html += as.map(function (a) {
+    return '<li><div><div>' + esc(a.msg) + '</div><div class="m">' + esc(a.kind) + (a.date ? ' · ' + dLabel(a.date) : '') + '</div></div></li>';
+  }).join('');
+  $('alerts').innerHTML = html;
+}
+
+function fail(msg) {
+  $('main').style.display = D ? '' : 'none';
+  $('msg').innerHTML = '<div class="note err">' + esc(msg) + '</div>';
+}
+
+$('reload').onclick = function () {
+  var b = $('reload');
+  b.disabled = true; b.textContent = 'Đang tính...';
+  google.script.run
+    .withSuccessHandler(function (data) { b.disabled = false; b.textContent = 'Tải lại'; render(data); })
+    .withFailureHandler(function (e) { b.disabled = false; b.textContent = 'Tải lại'; fail(e && e.message ? e.message : String(e)); })
+    .dashboardData(SS_ID);
+};
+
+if (INIT.ok) render(INIT.data); else fail(INIT.error);
+</script>
+</body>
+</html>

@@ -319,3 +319,158 @@ function dbEnsureFormulaZone_(ss) {
   sh.setRowHeight(6, 34);
   sh.protect().setDescription('monyz: dashboard tự tính').setWarningOnly(true);
 }
+
+// ---------------------------------------------------------------------------
+// Dashboard HTML (T310): trang xem chính, mở qua Web App chung (?id=<mã sổ>) hoặc menu "Xem dashboard".
+// Tính lúc mở từ dữ liệu mới nhất (computeReports), không ghi gì vào sổ, không cần "Cập nhật báo cáo".
+// dbPageModel_ thuần (test bằng node: tests/test_reports.js); trang DashboardPage.html chỉ vẽ.
+// ---------------------------------------------------------------------------
+
+var DB_PAGE_MONTHS = 12;      // số tháng gần nhất cho bộ lọc tháng + biểu đồ tài sản ròng
+var DB_UPCOMING_DAYS = 60;    // kì vay / đáo hạn trong số ngày tới (tối thiểu; lấy max với Số ngày cảnh báo đáo hạn)
+
+function dbIso_(day) {
+  if (!day) return '';
+  var s = String(day);
+  return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+}
+
+function dbPrevMonth_(ym) { return ym % 100 === 1 ? ym - 89 : ym - 1; }
+
+/**
+ * Dữ liệu cho trang dashboard từ kết quả computeReports(). Chỉ kiểu đơn giản (google.script.run không truyền Date).
+ * Tháng dạng 'yyyy-mm', ngày 'yyyy-mm-dd', tiền làm tròn đồng. checkErrors: số dòng lỗi tab Kiểm tra (null = không có tab).
+ */
+function dbPageModel_(r, checkErrors) {
+  var b = r.book, d = r.day, t = r.totals, M = r.monthly;
+  var cur = rpMonthOf_(d);
+  var R = function (x) { return x === null || x === undefined || !isFinite(x) ? null : Math.round(x); };
+  var ymStr = function (ym) { return Math.floor(ym / 100) + '-' + ('0' + (ym % 100)).slice(-2); };
+  var base = dbModel_(r);
+
+  // 12 tháng gần nhất tính tới tháng này (đủ cả tháng trống để biểu đồ liền mạch)
+  var months = [];
+  for (var m = cur, i = 0; i < DB_PAGE_MONTHS; i++, m = dbPrevMonth_(m)) months.unshift(m);
+
+  var monthly = {};
+  months.forEach(function (ym) {
+    var q = M.rows[ym];
+    if (!q) return;
+    var g = {};
+    RP_CONSUME_GROUPS.concat(RP_SAVE_GROUPS).forEach(function (k) { g[k] = R(q[k]); });
+    monthly[ymStr(ym)] = { income: R(q.income), consume: R(q.consume), save: R(q['Dự phòng'] + q['Đầu tư']),
+      repay: R(q.repay), groups: g, saving_ratio: q.saving_ratio, saving_ok: q.saving_ok, need_saving: R(q.need_saving) };
+  });
+
+  var jars = {};
+  r.plan.forEach(function (p) {
+    if (months.indexOf(p.month) < 0) return;
+    var k = ymStr(p.month), j = b.jar[p.jar_id] || {};
+    (jars[k] = jars[k] || []).push({ id: p.jar_id, name: p.jar_name || p.jar_id, group: j.group || '', nature: j.nature || '',
+      planned: R(p.planned), actual: R(p.actual), expense: R(p.expense), left: R(p.jar_left) });
+  });
+
+  // tài sản ròng cuối mỗi tháng (tháng này: tới hôm nay)
+  var netWorth = months.map(function (ym) {
+    var day = Math.min(rpMonthEnd_(ym), d);
+    var tt = ym === cur ? t : rpTotals_(b, day);
+    return { month: ymStr(ym), net_worth: R(tt.net_worth), assets: R(tt.total_assets), debt: R(tt.total_debt) };
+  });
+
+  var tiers = r.allocation.tiers.rows.map(function (q) {
+    return { key: q.key, value: R(q.value), share: q.share, target: q.target,
+      target_value: q.target !== null ? R(q.target * r.allocation.tiers.total) : null };
+  });
+
+  var debts = r.debt.loans.filter(function (s) { return !s.internal && Math.abs(s.outstanding) > RP_TOL; }).map(function (s) {
+    return { id: s.loan_id, party: s.counterparty, direction: s.direction, purpose: s.purpose || '',
+      outstanding: R(s.outstanding), disbursed: R(s.disbursed), paid: R(s.paid_principal),
+      interest_outstanding: R(s.interest_outstanding), next_due: dbIso_(s.next_due_day), next_interest: R(s.next_due_interest),
+      rate: (b.loan[s.loan_id] || {}).rate };
+  }).sort(function (x, y) { return (x.direction === y.direction ? 0 : x.direction === 'Đi vay' ? -1 : 1) || y.outstanding - x.outstanding; });
+
+  // kì vay + tài sản đáo hạn sắp tới
+  var days = rpNum_(b.settings.due_alert_days);
+  var horizonDays = Math.max(DB_UPCOMING_DAYS, days || 0);
+  var horizon = rpDay_(new Date(rpDayToDate_(d).getTime() + horizonDays * 86400000));
+  var upcoming = [];
+  b.loans.forEach(function (L) {
+    if (L.internal) return;
+    var s = r.debt.loans.filter(function (x) { return x.loan_id === L.loan_id; })[0];
+    if (!s || s.done) return;
+    rpLoanSchedule_(b, L).forEach(function (p) {
+      if (!p.due_day || p.due_day <= d || p.due_day > horizon) return;
+      upcoming.push({ date: dbIso_(p.due_day), kind: L.direction === 'Đi vay' ? 'Trả nợ' : 'Thu nợ', id: L.loan_id,
+        name: L.counterparty, principal: R(p.principal_due), interest: R(p.interest), days: rpDaysBetween_(d, p.due_day) });
+    });
+  });
+  b.assets.forEach(function (a) {
+    if (t._states[a.asset_id].closed || !a.maturity_day || a.maturity_day <= d || a.maturity_day > horizon) return;
+    upcoming.push({ date: dbIso_(a.maturity_day), kind: 'Đáo hạn', id: a.asset_id, name: a.name, principal: null, interest: null,
+      days: rpDaysBetween_(d, a.maturity_day) });
+  });
+  upcoming.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+
+  var kpi = {};
+  base.kpi1.forEach(function (k) { kpi[k[0]] = k[1]; });
+  var heldTotal = rpSum_(Object.keys(t.held_for), function (k) { return t.held_for[k]; });
+
+  return {
+    book: rpStr_(b.settings.book_name) || 'Sổ monyz',
+    day: dbIso_(d),
+    month: ymStr(cur),
+    data_month: base.month ? ymStr(base.month) : null,
+    months: months.map(ymStr),
+    kpi: { net_worth: R(t.net_worth), total_assets: R(t.total_assets), total_debt: R(t.total_debt), de_total: t.de_total,
+      invest_equity: R(t.invest_equity), reserve: R(t.reserve), reserve_months: kpi['Dự phòng đủ (tháng chi)'],
+      reserve_target: rpNum_(b.settings.emergency_months_target), held_for: R(heldTotal),
+      saving_target: rpNum_(b.settings.saving_rate_target) },
+    monthly: monthly, jars: jars, net_worth: netWorth, tiers: tiers, debts: debts, upcoming: upcoming,
+    alerts: r.alerts.map(function (a) { return { kind: a.kind, msg: a.msg, date: dbIso_(a.day) }; }),
+    check_errors: checkErrors === undefined ? null : checkErrors
+  };
+}
+
+/** Số dòng lỗi ở tab Kiểm tra (công thức), null nếu sổ chưa có tab. Rẻ hơn checkData(). */
+function dbCheckErrors_(ss) {
+  var sh = ss.getSheetByName(MONYZ_CHECK_TAB);
+  if (!sh) return null;
+  var v = sh.getRange('B1').getValue();
+  return typeof v === 'number' ? v : null;
+}
+
+/** Dữ liệu trang (Web App + nút Tải lại gọi qua google.script.run). id = mã file sổ ('' = file đang mở). */
+function dashboardData(id) {
+  var ss = qeSs_(id);
+  var r = computeReports(rpReadBook_(ss), new Date());
+  var m = dbPageModel_(r, dbCheckErrors_(ss));
+  m.ss_id = ss.getId();
+  m.sheet_url = ss.getUrl();
+  m.updated = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'HH:mm dd/MM/yyyy');
+  return m;
+}
+
+function dbTemplate_(mode, ssId) {
+  var t = HtmlService.createTemplateFromFile('DashboardPage');
+  t.mode = mode;
+  var data;
+  try { data = { ok: true, data: dashboardData(ssId) }; } catch (e) { data = { ok: false, error: String(e.message || e) }; }
+  t.ssIdJson = JSON.stringify(ssId || '');
+  t.phoneJson = JSON.stringify(data.ok ? qeWebAppUrl_(data.data.ss_id) : '').replace(/</g, '\\u003c');
+  t.initJson = JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' ');
+  return t.evaluate();
+}
+
+/** Trang dashboard cho Web App. ssId trống = file đang mở. */
+function dashboardPage(ssId) {
+  return dbTemplate_('web', ssId || '')
+    .setTitle('monyz')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .addMetaTag('mobile-web-app-capable', 'yes')
+    .addMetaTag('apple-mobile-web-app-capable', 'yes');
+}
+
+/** Menu "monyz → Xem dashboard": hộp thoại lớn ngay trong Sheets (có nút mở trên điện thoại). */
+function dashboardFromMenu() {
+  SpreadsheetApp.getUi().showModelessDialog(dbTemplate_('dialog', '').setWidth(980).setHeight(720), 'monyz - dashboard');
+}

@@ -458,9 +458,14 @@ function qeTemplate_(mode, ssId) {
   return t.evaluate();
 }
 
-/** Web App chung: https://script.google.com/macros/s/<MONYZ_WEBAPP_URL>/exec?id=<mã file sổ>. */
+/**
+ * Web App chung: https://script.google.com/macros/s/<MONYZ_WEBAPP_URL>/exec?id=<mã file sổ>.
+ * Từ T310 trả trang dashboard (chỉ xem); nhập liệu đi qua AI. ?page=nhap vẫn mở trang nhập nhanh cũ tới khi gỡ (T292).
+ */
 function doGet(e) {
-  return quickEntryPage(e && e.parameter ? e.parameter.id : '');
+  var p = (e && e.parameter) || {};
+  if (p.page === 'nhap') return quickEntryPage(p.id || '');
+  return dashboardPage(p.id || '');
 }
 
 /** Trang nhập nhanh. ssId trống = file đang mở (doGet của shim cũ ≤ v5 gọi không kèm mã). */
