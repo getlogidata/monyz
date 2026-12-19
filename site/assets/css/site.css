@@ -157,3 +157,19 @@ details>div p:last-child{margin-bottom:0}
 
 .belief{font-size:var(--mz-fs-lg);font-weight:var(--mz-font-weight-semibold);color:var(--mz-c-teal-800);border-left:4px solid var(--mz-c-gold-400);padding-left:var(--mz-s-4);margin:var(--mz-s-5) 0}
 .belief b{font-weight:var(--mz-font-weight-bold)}
+.intro-char{margin:auto;width:min(320px,80%)}
+@media (max-width:860px){
+  section:has(.intro){padding:var(--mz-s-6) 0}
+  .intro{gap:var(--mz-s-3)}
+  .intro{position:relative}
+  .intro-char{position:absolute;top:-14px;right:var(--mz-s-5);width:76px;margin:0}
+  .intro h2{padding-right:84px}
+  .intro .belief{font-size:var(--mz-fs-md);margin:var(--mz-s-4) 0}
+  .intro .note{margin-bottom:0}
+}
+@media (max-width:760px){
+  section{padding:var(--mz-s-7) 0}
+  .hero{padding:var(--mz-s-5) 0 var(--mz-s-7)}
+  .figure-char{width:88px}
+  .card{padding:var(--mz-s-4)}
+}
