@@ -50,6 +50,7 @@ node tests/test_reports.js        # Reports.gs vs Python reference on samples/ (
 node tests/test_quick_entry.js
 node tests/test_formulas.js       # formula generators for the Kiểm tra tab and Dashboard key numbers
 python samples/check_samples.py   # sample data rules
+python scripts/gen_schema_ref.py  # regenerate skill/monyz/references/schema.md after editing MONYZ_SCHEMA
 bash apps_script/push.sh library  # push the library (maintainers, clasp)
 ```
 

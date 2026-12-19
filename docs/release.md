@@ -49,7 +49,8 @@ Dành cho người bảo trì (tài khoản sở hữu thư viện, đã `clasp 
 
 1. **Sửa mã** trong `apps_script/library/` (và `apps_script/shim/` nếu thêm mục menu: mỗi mục cần một hàm cùng tên trong shim).
    - Đổi cấu trúc dữ liệu (thêm/đổi tab, cột) thì làm đủ 3 việc:
-     1. sửa `MONYZ_SCHEMA` trong `Setup.gs` và spec `docs/data_model.md`;
+     1. sửa `MONYZ_SCHEMA` trong `Setup.gs`, spec `docs/data_model.md`, rồi chạy `python scripts/gen_schema_ref.py`
+        (sinh lại `skill/monyz/references/schema.md`);
      2. tăng `MONYZ_SCHEMA_VERSION` trong `Version.gs`;
      3. thêm một bước vào `MONYZ_MIGRATIONS` trong `Migrate.gs` với `to` = số mới. Thêm cột/tab mới thì bước để trống
         (`setup()` tự thêm vào cuối). Đổi tên hoặc chuyển dữ liệu thì viết `run(ss)`, chạy lại được, không xoá dữ liệu.
