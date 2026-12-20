@@ -340,7 +340,7 @@ def build_pngs():
     og = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/tokens.css">
 <style>html,body{{margin:0}}body{{width:1200px;height:630px;background:var(--mz-c-cream);font-family:var(--mz-font-sans);
 display:flex;align-items:center;gap:24px;padding:0 72px;box-sizing:border-box;color:var(--mz-c-ink)}}
-.t{{flex:1}} h1{{font-size:62px;line-height:1.14;font-weight:800;margin:36px 0 22px;letter-spacing:-.5px;white-space:nowrap}}
+.t{{flex:1}} h1{{font-size:62px;line-height:1.14;font-weight:800;margin:36px 0 22px;letter-spacing:-.5px;white-space:nowrap;color:var(--mz-c-teal-800)}}
 p{{font-size:27px;color:var(--mz-c-muted);margin:0;line-height:1.4;white-space:nowrap}}</style></head><body>
 <div class="t"><img src="logo.svg" style="height:84px"><h1>Chia trước cho yên<br>tiêu sau cho vui</h1>
 <p>Người bạn tài chính: bạn kể đôi câu, tiền đâu vào đấy.</p></div><img src="monyz-chao.svg" style="width:320px;flex-shrink:0"></body></html>"""
